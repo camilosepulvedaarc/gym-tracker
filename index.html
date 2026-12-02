@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="13|2026-12-01">
+<meta name="app-version" content="14|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -31,7 +31,7 @@
     --display:"Barlow Condensed",sans-serif; --body:"Barlow",-apple-system,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html{background:var(--bg)}
+  html{background:var(--bg);touch-action:manipulation}   /* no double-tap zoom */
   body{color:var(--text);font-family:var(--body);font-weight:500;-webkit-font-smoothing:antialiased}
   body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--glow)}
   button{font:inherit;color:inherit;cursor:pointer}
@@ -1394,7 +1394,7 @@ function renderProfile(){
 async function copyText(t){
   try { await navigator.clipboard.writeText(t); return true; }
   catch {
-    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.appendChild(ta);   // 16px: iPhone zooms into smaller fields
     ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
   }
 }
@@ -1571,6 +1571,11 @@ function renderSwatches(){
 $('swatches').onclick = ev => { const b = ev.target.closest('[data-c]'); if (!b) return;
   S.accent = b.dataset.c; applyAccent(S.accent); save(); renderSwatches(); };
 applyAccent(S.accent || ACCENTS[0][1]);
+
+/* ================= no zooming ================= */
+// iPhone Safari ignores user-scalable=no, so block its pinch gesture directly
+['gesturestart','gesturechange','gestureend'].forEach(t => document.addEventListener(t, ev => ev.preventDefault(), { passive:false }));
+document.addEventListener('touchmove', ev => { if (ev.touches.length > 1) ev.preventDefault(); }, { passive:false });
 
 /* ================= nav ================= */
 const SCREENS = ['home','splits','progress','profile','history'];
