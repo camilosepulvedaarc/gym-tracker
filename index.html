@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="4|2026-12-01">
+<meta name="app-version" content="5|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -1119,6 +1119,21 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
 });
 $('todayCard').onclick = () => startWorkout();
 $('go').onclick = () => $('splash').classList.add('gone');
+
+// iPhone keeps a home-screen app in memory instead of restarting it, so treat 5+ min away as a fresh open:
+// splash again, back on Home. Skipped mid-workout so a quick switch to music doesn't interrupt a set.
+const AWAY = 5*6e4;
+let hiddenAt = 0;
+function freshOpen(){
+  if (S.active || !$('logger').hidden) return;
+  $('splash').classList.remove('gone');
+  show('home');
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt >= AWAY) freshOpen();
+});
+addEventListener('pageshow', ev => { if (ev.persisted) freshOpen(); });   // restored from the back-forward cache
 
 renderHome();
 if (S.active) { $('splash').classList.add('gone'); openLogger(); }   // resume straight into the workout
