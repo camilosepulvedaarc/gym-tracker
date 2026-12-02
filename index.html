@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="14|2026-12-01">
+<meta name="app-version" content="15|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -124,6 +124,10 @@
   .hero .cap{position:absolute;left:var(--pad);right:var(--pad);bottom:2px;z-index:1}
   .hero .exname{font-size:36px;font-weight:800;line-height:1}
   .hero .target{font-size:15px;color:#C9C9CF;margin-top:6px}
+  .pchip{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:5px 6px 5px 12px;border-radius:99px;font-size:13px;color:#fff;
+    background:rgba(20,20,23,.4);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  .pchip[hidden]{display:none}
+  .pchip button{height:28px;padding:0 12px;border-radius:99px;border:0;font-size:12.5px;font-weight:600;color:#fff;background:rgba(var(--red-rgb),.85)}
   .hero .last{font-size:13px;color:var(--muted);margin-top:2px}
 
   .sets{padding:16px var(--pad) 0}
@@ -556,6 +560,7 @@
     <div class="cap">
       <p class="exname d" id="lgEx"></p>
       <p class="target" id="lgTarget"></p>
+      <p class="pchip" id="lgPlan" hidden></p>
       <p class="last" id="lgLast"></p>
     </div>
   </div>
@@ -938,8 +943,8 @@ function startWorkout(splitId){
     const sp = splitById(splitId) || nextSplit();
     S.active = { split: sp.id, name: sp.name, img: sp.img, start: Date.now(), idx: 0, ex: sp.ex.map(e => {
       const last = lastSetsFor(e.id) || [];
-      const count = Math.max(e.sets, last.length);
-      return { id:e.id, base:e.base||e.id, name:e.name, muscle:e.muscle, reps:e.reps, rest:e.rest||S.rest,
+      const count = e.sets;   // every session starts from the plan; added/removed sets are for that day only
+      return { id:e.id, base:e.base||e.id, name:e.name, muscle:e.muscle, reps:e.reps, rest:e.rest||S.rest, plan:e.sets,
         sets: Array.from({length:count}, (_,i) => {
           const l = last[i] || last[last.length-1];   // auto-fill from last time
           return { w: l ? l.w : '', r: l ? l.r : '', done: false };
@@ -980,7 +985,11 @@ function renderLogger(scrollTop){
   $('lgHero').style.backgroundImage = `url(img/${sp.img}.webp)`;
   $('lgEx').textContent = e.name;
   $('lgSwap').hidden = !SWAPS[e.base || e.id];
-  $('lgTarget').textContent = `${e.sets.length} sets × ${e.reps} reps · rest ${mmss(e.rest||S.rest)}`;
+  const plan = e.plan ?? e.sets.length;   // workouts started before v.15 have no plan count
+  $('lgTarget').textContent = `${plan} set${plan>1?'s':''} × ${e.reps} reps · rest ${mmss(e.rest||S.rest)}`;
+  const diff = e.sets.length - plan;
+  $('lgPlan').hidden = !diff;
+  if (diff) $('lgPlan').innerHTML = `Today: ${e.sets.length} sets (${diff > 0 ? '+' + diff : '−' + -diff} vs plan)<button id="lgReset">Back to ${plan}</button>`;
   const last = lastSetsFor(e.id);
   $('lgLast').textContent = last ? 'Last time: ' + last.map(s => `${s.w}×${s.r}`).join(', ') : 'First time logging this one';
 
@@ -1034,6 +1043,14 @@ $('lgSets').addEventListener('click', ev => {
   save(); renderLogger();
 });
 
+$('lgPlan').onclick = ev => {   // back to the plan's set count
+  if (!ev.target.closest('#lgReset')) return;
+  const e = S.active.ex[S.active.idx], plan = e.plan;
+  if (e.sets.slice(plan).some(x => x.done) && !confirm(`Sets after ${plan} are checked off. Remove them?`)) return;
+  e.sets.length = Math.min(e.sets.length, plan);
+  while (e.sets.length < plan) { const l = e.sets[e.sets.length-1]; e.sets.push({ w: l ? l.w : '', r: l ? l.r : '', done:false }); }
+  save(); renderLogger();
+};
 $('lgRm').onclick = () => {   // removes the last set; asks first if it's already checked off
   const e = S.active.ex[S.active.idx], l = e.sets[e.sets.length-1];
   if (e.sets.length <= 1) return;
