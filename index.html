@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="11|2026-12-01">
+<meta name="app-version" content="12|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -648,7 +648,7 @@ const SWAPS = {
   'lat-raise': { sc:[5,2,4,5,5], opts:[
     alt('cablelat','Cable Lateral Raise',[5,4,4,5,4],'Keeps tension at the bottom where dumbbells go light. Grew side delts about the same as dumbbells (Larsen 2025), so pick by feel.'),
     alt('machlat','Machine Lateral Raise',[5,3,5,5,5],'Steady tension and no swinging. Easy to take to failure.'),
-    alt('leanlat','Lean-Away Lateral Raise',[5,3,3,5,5],'Hold a post and lean out: more load at the bottom with just a dumbbell.')]},
+    alt('leanlat','Lean-Away Lateral Raise',[5,4,3,5,5],'Hold a post and lean out: more load at the bottom with just a dumbbell.')]},
   pushdown: { sc:[4,2,5,5,5], opts:[
     alt('ohext','Overhead Cable Extension',[5,5,4,4,4],'Stretches the long head of the triceps. Built more triceps than pushdowns in a 12-week study (Maeo 2023).'),
     alt('skull','EZ-Bar Skull Crusher',[5,4,3,3,4],'Good stretch and heavy loading. Can bother elbows; lower the bar behind your head.'),
@@ -664,7 +664,7 @@ const SWAPS = {
   csrow: { sc:[5,4,5,4,4], opts:[
     alt('dbrow','One-Arm Dumbbell Row',[5,4,3,4,5],'Big stretch, one side at a time. Brace on a bench to keep the lower back out of it.'),
     alt('machrow','Machine Row',[5,4,5,5,5],'Same chest support, fixed path, quick to set up.'),
-    alt('bbrow','Barbell Row',[5,3,2,2,4],'Heavy loading but tires the lower back, which you need for RDLs.')]},
+    alt('bbrow','Barbell Row',[5,3,2,3,4],'Heavy loading but tires the lower back, which you need for RDLs.')]},
   cablerow: { sc:[5,4,4,4,5], opts:[
     alt('sacrow','Single-Arm Cable Row',[5,5,4,5,4],'More reach and stretch per side. Takes longer.'),
     alt('widerow','Wide-Grip Cable Row',[4,4,4,4,5],'Elbows out shifts work to the upper back and rear delts.'),
@@ -674,8 +674,8 @@ const SWAPS = {
     alt('cablerdf','Cable Rear Delt Fly',[5,4,4,5,4],'Cross the cables for tension when the rear delts are stretched.'),
     alt('dbrdf','Bent-Over Rear Delt Fly',[4,2,3,4,5],'Just dumbbells, but tension drops at the bottom. Keep it light and strict.')]},
   ezcurl: { sc:[5,3,3,4,5], opts:[
-    alt('inclcurl','Incline Dumbbell Curl',[5,5,3,4,5],'Arms behind you stretch the biceps. Grew the upper biceps more than preacher curls (2025 study).'),
-    alt('preacher','Preacher Curl',[5,4,5,4,4],'No cheating, hardest at the stretched bottom. The bottom half builds most (Pedrosa 2023); grows the lower biceps more.'),
+    alt('inclcurl','Incline Dumbbell Curl',[5,5,3,4,5],'Arms behind you stretch the biceps. Slightly more upper-biceps growth than preacher curls in one 8-week study of women (Int J Sports Med 2025).'),
+    alt('preacher','Preacher Curl',[5,4,5,4,4],'No cheating, hardest at the stretched bottom. Bottom-half reps beat top-half reps (Pedrosa 2023); slightly more lower-biceps growth than incline curls (2025).'),
     alt('bayes','Bayesian Cable Curl',[5,5,4,5,4],'Face away from the cable: constant tension and a big stretch.')]},
   hammer: { sc:[4,3,3,5,5], opts:[
     alt('ropehammer','Rope Hammer Curl',[4,3,4,5,4],'Same neutral grip with steady cable tension.'),
@@ -696,7 +696,7 @@ const SWAPS = {
   legcurl: { sc:[4,4,5,5,5], opts:[
     alt('seatcurl','Seated Leg Curl',[5,5,5,5,5],'Hamstrings grew about 14% vs 9% for lying curls in a 12-week study (Maeo 2021). The pick if your gym has both.'),
     alt('lyingcurl','Lying Leg Curl',[4,3,5,5,5],'Fine choice, slightly less stretch than seated.'),
-    alt('nordic','Nordic Curl',[5,5,3,3,4],'Very hard on the way down, little equipment. Expect real soreness at first.')]},
+    alt('nordic','Nordic Curl',[5,5,3,3,4],'Very hard on the way down, little equipment. Build up gradually: start with partial reps, not to failure.')]},
   legext: { sc:[4,4,5,4,5], opts:[
     alt('sissy','Sissy Squat',[4,5,3,3,5],'Deep quad stretch with body weight. Hard on knees for some.'),
     alt('slext','Single-Leg Extension',[4,4,5,4,5],'Same machine, one leg at a time to fix imbalances.'),
@@ -706,7 +706,7 @@ const SWAPS = {
     alt('lpcalf','Leg Press Calf Raise',[5,5,5,5,4],'Straight knees like standing, very stable. Pause at the bottom stretch.'),
     alt('seatcalf','Seated Calf Raise',[3,4,5,5,4],'Mostly the soleus. Grew the visible calf less than standing (Kinoshita 2023).')]}
 };
-const SWAP_SOURCES = 'Haugen 2023 (machines vs free weights) · Maeo 2021 (leg curls) · Maeo 2023 (triceps) · Kinoshita 2023 (calves) · Pedrosa 2023 (curls) · Larsen 2025 (lateral raises) · Wolf 2023 (training at long muscle lengths, meta-analysis)';
+const SWAP_SOURCES = 'Haugen 2023 (machines vs free weights) · Maeo 2021 (leg curls) · Maeo 2023 (triceps) · Kinoshita 2023 (calves) · Pedrosa 2023 (preacher curl partials) · Int J Sports Med 2025 (incline vs preacher curls) · Larsen 2025 (lateral raises) · Wolf 2023 (training at long muscle lengths, meta-analysis)';
 
 /* ---------- custom split: templates built from the plan's exercises (so swaps, history and PRs keep working) ----------
    Research behind it: training each muscle ~2x a week (Schoenfeld 2016) and ~10+ hard sets per muscle a week
@@ -723,20 +723,21 @@ const SPLIT_TYPES = {
     { id:'upb', name:'Upper B', img:'pull', ex:[['incdb',3],['pulldown',3],['lat-raise',3],['hammer',2],['pushdown',2],['cablerow',2],['cablefly',2]] },
     { id:'lowb', name:'Lower B', img:'legs', ex:[['rdl',3],['legpress',3],['legcurl',2],['legext',3],['calf',3]] }]},
   fb: { name:'Full Body', best:[2,3], days:[
-    { id:'fba', name:'Full Body A', img:'today', ex:[['squat',3],['bench',3],['csrow',3],['lat-raise',2],['legcurl',2],['ezcurl',2]] },
-    { id:'fbb', name:'Full Body B', img:'pull', ex:[['rdl',3],['pulldown',3],['incdb',3],['legext',2],['facepull',2],['pushdown',2]] },
-    { id:'fbc', name:'Full Body C', img:'legs', ex:[['legpress',3],['dbshoulder',3],['cablerow',3],['cablefly',2],['calf',3],['hammer',2]] }]}
+    { id:'fba', name:'Full Body A', img:'today', ex:[['squat',3],['bench',3],['csrow',3],['lat-raise',3],['ezcurl',2],['legcurl',2],['calf',2]] },
+    { id:'fbb', name:'Full Body B', img:'pull', ex:[['rdl',3],['pulldown',3],['incdb',3],['lat-raise',2],['pushdown',2],['legext',2],['calf',2]] },
+    { id:'fbc', name:'Full Body C', img:'legs', ex:[['legpress',3],['cablerow',3],['dbshoulder',2],['lat-raise',2],['hammer',2],['pushdown',2],['calf',3]] }]}
 };
 const DAY_NAMES = Object.fromEntries(Object.values(SPLIT_TYPES).flatMap(t => t.days.map(d => [d.id, d.name])));
 const recommendSplit = days => days <= 3 ? 'fb' : days === 4 ? 'ul' : 'ppl';
-const MAIN_LIFTS = ['bench','squat','rdl','pulldown','csrow'];
+const MAIN_LIFTS = ['bench','squat','rdl'];   // go heavy for strength; rows and pulldowns stay in the 6-12 range
 // dumbbells + bench + pull-up bar: each gym exercise maps to one of its researched swaps
 const HOME = { bench:'dbbench', pushdown:'dbohext', cablefly:'dbfly', pulldown:'pullup', csrow:'dbrow', cablerow:'invrow', facepull:'dbrdf',
   ezcurl:'inclcurl', squat:'bss', rdl:'dbrdl', legpress:'lunge', legcurl:'nordic', legext:'sissy', calf:'standcalf' };
 const GOALS = { size:'building muscle', strength:'getting stronger', both:'muscle and strength' };
 
 function buildPlan(a, old = []){
-  const kept = a.equip === 'gym' ? Object.fromEntries(old.flatMap(d => d.ex).filter(e => e.base && e.base !== e.id).map(e => [e.base, e])) : {};
+  const userSwap = e => e.base && e.base !== e.id && (e.user || HOME[e.base] !== e.id);
+  const kept = Object.fromEntries(old.flatMap(d => d.ex).filter(userSwap).map(e => [e.base, e]));
   const defs = Object.fromEntries(PLANS.flatMap(p => p.ex).map(e => [e.id, e]));
   const type = SPLIT_TYPES[a.split];
   const days = a.split === 'fb' && a.days <= 2 ? type.days.slice(0, 2) : type.days;
@@ -745,8 +746,9 @@ function buildPlan(a, old = []){
       const e = { ...defs[id], sets };
       if (MAIN_LIFTS.includes(id) && a.goal !== 'size') Object.assign(e, a.goal === 'strength' ? { reps:'4–6', rest:180 } : { reps:'5–8', rest:150 });
       const h = a.equip === 'home' && HOME[id] && SWAPS[id].opts.find(o => o.id === HOME[id]);
-      const k = kept[id] || h;
-      return k ? { ...e, id:k.id, name:k.name, base:id } : e;
+      // home: the home mapping wins, but stays flagged as the person's pick if they chose that same exercise
+      const mine = kept[id] && (a.equip === 'gym' || kept[id].id === h?.id) ? kept[id] : null, k = mine || h;
+      return k ? { ...e, id:k.id, name:k.name, base:id, ...(mine ? { user:1 } : {}) } : e;
     });
     // fit the session length, protecting the first two (main) lifts: trim accessory sets to 2, then drop the last
     // accessory, then trim the main lifts. Then add sets from the top while there's room.
@@ -813,7 +815,9 @@ function nextSplit(){
   const last = S.sessions[S.sessions.length-1];
   if (!last) return S.splits[0];
   const i = S.splits.findIndex(s => s.id === last.split);
-  return S.splits[(i+1) % S.splits.length];
+  if (i >= 0) return S.splits[(i+1) % S.splits.length];
+  const worked = new Set(last.ex.map(e => e.muscle));   // that day is gone (plan rebuilt)
+  return S.splits.find(d => !d.muscles.some(m => worked.has(m))) || S.splits[0];
 }
 
 function weekStreak(){
@@ -1077,7 +1081,13 @@ function optCard(op, base, cur, isOrig, plan){
       : `<div class="acts"><button class="btn d" data-k="today">Just Today</button><button class="btn d" data-k="always">Always</button></div>`}</div>`;
 }
 let swapCtx = null;   // null = the exercise in today's workout; {split, i} = an exercise in the plan (Splits screen)
-const swapItem = () => swapCtx ? splitById(swapCtx.split).ex[swapCtx.i] : S.active.ex[S.active.idx];
+const planDays = () => swapCtx?.draft ? SU.plan : S.splits;   // the setup review edits its draft, not the saved plan
+const swapItem = () => swapCtx ? planDays().find(d => d.id === swapCtx.split).ex[swapCtx.i] : S.active.ex[S.active.idx];
+// apply a swap to every day that has this exercise; user:1 marks it as the person's choice so rebuilds keep it
+function swapInPlan(days, key, op){ let n = 0;
+  days.forEach(d => d.ex.forEach(x => { if ((x.base || x.id) === key) { Object.assign(x, { id:op.id, name:op.name, base:key, user:1 }); n++; } }));
+  return n; }
+const planToast = (op, n) => toast(n > 1 ? `${op.name} is in your plan on ${n} days` : `${op.name} is in your plan now`);
 function openSwap(ctx){
   swapCtx = ctx && ctx.split ? ctx : null;
   const e = swapItem(), key = e.base || e.id, sw = SWAPS[key]; if (!sw) return;
@@ -1096,14 +1106,14 @@ function closeSwap(){ $('swapBg').classList.remove('on'); $('swapSheet').classLi
 function doSwap(newId, always){
   const A = S.active, e = swapItem(), key = e.base || e.id, sw = SWAPS[key];
   const op = newId === key ? { id:key, name:PLANS.flatMap(p => p.ex).find(x => x.id === key).name } : sw.opts.find(x => x.id === newId);
-  if (swapCtx) { Object.assign(e, { id:op.id, name:op.name, base:key }); save(); closeSwap(); SU ? renderSetup() : renderSplits(); return toast(`${op.name} is in your plan now`); }
+  if (swapCtx) { const n = swapInPlan(planDays(), key, op); if (!swapCtx.draft) save(); closeSwap(); SU ? renderSetup() : renderSplits(); return planToast(op, n); }
   if (e.sets.some(x => x.done) && !confirm(`You've checked off sets of ${e.name}. Swap anyway? Those sets won't be saved.`)) return;
   const last = lastSetsFor(op.id) || [];
   Object.assign(e, { id:op.id, name:op.name, sets: e.sets.map((_,i) => { const l = last[i] || last[last.length-1];
     return { w: l ? l.w : '', r: l ? l.r : '', done:false }; }) });
-  if (always) { const px = splitById(A.split).ex.find(x => (x.base || x.id) === key); if (px) Object.assign(px, { id:op.id, name:op.name, base:key }); }
+  const n = always ? swapInPlan(S.splits, key, op) : 0;
   save(); closeSwap(); renderLogger(true);
-  toast(always ? `${op.name} is in your plan now` : `Swapped to ${op.name} for today`);
+  always ? planToast(op, n) : toast(`Swapped to ${op.name} for today`);
 }
 $('lgSwap').onclick = () => openSwap();
 $('swapBg').onclick = closeSwap;
@@ -1436,7 +1446,9 @@ $('histList').addEventListener('change', ev => {
   const row = inp.closest('.set'), x = histSession(inp).ex[row.dataset.e].sets[row.dataset.i];
   const v = num(inp.value), k = inp.dataset.k;
   if (v == null || v < 0 || (k === 'r' && v === 0)) { inp.value = x[k]; toast(k === 'r' ? 'Reps must be 1 or more' : 'Enter a weight (0 for bodyweight)'); return; }
-  x[k] = v; histChanged();
+  x[k] = v; rebuildPRs(); save();
+  const s = histSession(inp), sets = s.ex.reduce((a,e) => a + e.sets.length, 0), mins = s.end ? Math.round((s.end - s.start)/6e4) + ' min · ' : '';
+  inp.closest('.hcard').querySelector('.sub').textContent = `${mins}${sets} set${sets>1?'s':''} · ${fmt(volume(s))} lb`;
 });
 $('histList').addEventListener('click', ev => {
   const head = ev.target.closest('.h-head');
@@ -1476,6 +1488,7 @@ function renderSetup(){
   $('suDots').innerHTML = STEPS.map((_,i) => `<i class="${i <= SU.step ? 'on' : ''}"></i>`).join('');
   $('suBack').classList.toggle('off', SU.step === 0);
   $('suSkip').textContent = SU.rebuild ? 'Cancel' : S.sessions.length ? 'Keep my plan' : '';
+  $('suSkip').hidden = !$('suSkip').textContent;
   $('suNext').textContent = st === 'review' ? 'Start Training' : 'Continue';
   const q = (t, sub) => `<h1 class="su-q d">${t}</h1><p class="su-sub">${sub}</p>`;
   let h = '';
@@ -1488,7 +1501,7 @@ function renderSetup(){
   if (st === 'minutes') h = q('How long per session?', 'Every day gets sized to fit, including rest and a short warm-up.') +
     `<div class="choices n4">${[30,45,60,75].map(m => choice('minutes', m, m, 'min')).join('')}</div>`;
   if (st === 'split') { const rec = recommendSplit(a.days);
-    h = q('Pick your split', `Training each muscle about twice a week tends to build more than once (Schoenfeld 2016). For ${a.days} days, ${SPLIT_TYPES[rec].name} does that best.`) + `<div class="choices">
+    h = q('Pick your split', `Splitting each muscle's weekly sets over about 2 sessions is the easiest way to fit enough of them (Schoenfeld 2016, 2019). For ${a.days} days, ${SPLIT_TYPES[rec].name} does that best.`) + `<div class="choices">
     ${choice('split','fb','Full Body','Every muscle each session. 2–3 days.', rec === 'fb' ? 'Recommended' : '')}
     ${choice('split','ul','Upper / Lower','Upper days and leg days. 4 days.', rec === 'ul' ? 'Recommended' : '')}
     ${choice('split','ppl','Push / Pull / Legs','Pushing, pulling and legs on rotation. 5–6 days.', rec === 'ppl' ? 'Recommended' : '')}</div>`; }
@@ -1496,7 +1509,7 @@ function renderSetup(){
     ${choice('equip','gym','Full Gym','Barbells, dumbbells, cables and machines.')}
     ${choice('equip','home','Home Setup','Dumbbells, a bench and a pull-up bar.')}</div>`;
   if (st === 'review') h = q('Your plan', `${SPLIT_TYPES[a.split].name}, ${a.days} days a week, about ${a.minutes} min each. Tap ⇄ to swap anything.`) +
-    S.splits.map(sp => `<div class="su-day card"><h4 class="d">${esc(sp.name)}</h4>
+    SU.plan.map(sp => `<div class="su-day card"><h4 class="d">${esc(sp.name)}</h4>
       <p class="meta">${sp.muscles.join(' • ')} · ${sp.ex.length} exercises · ~${estMin(sp)} min</p>
       ${sp.ex.map((e,i) => `<div class="pex"><b class="d">${esc(e.name)}</b><span>${e.sets} × ${e.reps}</span>${SWAPS[e.base||e.id] ? `<button class="pswap" data-swap="${sp.id}" data-i="${i}" aria-label="Swap ${esc(e.name)}">${swapIc}</button>` : ''}</div>`).join('')}</div>`).join('');
   $('suBody').innerHTML = h;
@@ -1505,7 +1518,7 @@ function renderSetup(){
 }
 const swapIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
 $('suBody').onclick = ev => {
-  const sw = ev.target.closest('[data-swap]'); if (sw) return openSwap({ split: sw.dataset.swap, i: +sw.dataset.i });
+  const sw = ev.target.closest('[data-swap]'); if (sw) return openSwap({ split: sw.dataset.swap, i: +sw.dataset.i, draft: true });
   const c = ev.target.closest('.choice'); if (!c) return;
   const v = c.dataset.v; SU.a[c.dataset.k] = isNaN(v) ? v : +v;
   if (c.dataset.k === 'days') SU.a.split = null;   // re-recommend after the day count changes
@@ -1514,16 +1527,15 @@ $('suBody').onclick = ev => {
 $('suNext').onclick = () => {
   const st = STEPS[SU.step];
   if (st === 'review') {
-    S.profile = SU.a; S.goal = SU.a.days; save();
+    S.splits = SU.plan; S.profile = SU.a; S.goal = SU.a.days; save();
     const first = !SU.rebuild; closeSetup(); show('home'); toast(first ? 'Your plan is ready' : 'Your split is rebuilt'); return;
   }
   if (STEPS[SU.step + 1] === 'split' && !SU.a.split) SU.a.split = recommendSplit(SU.a.days);
-  if (STEPS[SU.step + 1] === 'review') { S.splits = buildPlan(SU.a, SU.old); save(); }
+  if (STEPS[SU.step + 1] === 'review') SU.plan = buildPlan(SU.a, [...SU.old, ...(SU.plan || [])]);   // keeps swaps made on an earlier review
   SU.step++; renderSetup();
 };
-$('suBack').onclick = () => { if (STEPS[SU.step] === 'review') { S.splits = structuredClone(SU.old); save(); } SU.step = Math.max(0, SU.step - 1); renderSetup(); };
+$('suBack').onclick = () => { SU.step = Math.max(0, SU.step - 1); renderSetup(); };
 $('suSkip').onclick = () => {
-  S.splits = SU.old;
   if (!SU.rebuild) S.profile = { kept:true };   // don't ask again; rebuild stays on Splits and Profile
   save(); closeSetup(); show('home');
 };
@@ -1570,6 +1582,7 @@ const AWAY = 5*6e4;
 let hiddenAt = 0;
 function freshOpen(){
   if (S.active || !$('logger').hidden || SU) return;
+  closeSwap(); openPlan = null;
   $('splash').classList.remove('gone');
   show('home');
 }
