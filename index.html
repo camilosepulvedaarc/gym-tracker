@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="5|2026-12-01">
+<meta name="app-version" content="6|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -21,10 +21,18 @@
     --text:#F4F4F5; --muted:#9A9AA2; --faint:#5E5E66;
     --red:#E3262B; --red-dim:#5A1416; --green:#3DDC84;
     --r:20px; --r-sm:12px; --pad:20px;
+    /* frosted glass: see-through fill, light edge, top highlight, blur of what's behind */
+    --glass:rgba(255,255,255,.075); --glass-line:rgba(255,255,255,.14); --glass-hi:inset 0 1px 0 rgba(255,255,255,.13);
+    --blur:blur(20px) saturate(160%);
+    /* faint red light behind every screen, so the glass has something to blur */
+    --glow:radial-gradient(110% 55% at 100% -5%,rgba(227,38,43,.24),transparent 62%),
+           radial-gradient(90% 45% at -10% 105%,rgba(227,38,43,.12),transparent 60%);
     --display:"Barlow Condensed",sans-serif; --body:"Barlow",-apple-system,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{background:var(--bg);color:var(--text);font-family:var(--body);font-weight:500;-webkit-font-smoothing:antialiased}
+  html{background:var(--bg)}
+  body{color:var(--text);font-family:var(--body);font-weight:500;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--glow)}
   button{font:inherit;color:inherit;cursor:pointer}
   svg{display:block}
   [hidden]{display:none!important}
@@ -35,11 +43,12 @@
   .lbl{font-family:var(--body);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:11.5px;color:#C9C9CF}
 
   .screen{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) var(--pad) calc(env(safe-area-inset-bottom) + 100px)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .card{background:linear-gradient(180deg,rgba(32,32,36,.78),rgba(22,22,25,.78));border:1px solid rgba(255,255,255,.07);border-radius:var(--r);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 
   /* ---------- home ---------- */
   .hello{color:var(--muted);font-size:16px}
-  h1{font-size:42px;font-weight:800;line-height:1;margin-top:4px}
+  h1{font-size:44px;font-weight:800;line-height:.95;margin-top:4px}
   h2{font-size:26px}
   .streak{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:9px 14px;border-radius:var(--r-sm);font-size:18px}
   .streak svg{width:18px;height:18px}
@@ -47,7 +56,7 @@
   .today{position:relative;display:block;width:100%;text-align:left;margin-top:22px;height:170px;overflow:hidden}
   .today .art{position:absolute;inset:0 0 0 30%;background:right 22% / cover no-repeat;
     -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 40%);mask-image:linear-gradient(90deg,transparent 0%,#000 40%)}
-  .today .txt{position:relative;padding:18px 18px 0}
+  .today .txt{position:relative;padding:18px 84px 0 18px}
   .today .name{font-size:34px;font-weight:800;line-height:1;margin-top:10px}
   .today .sub{font-size:14px;color:var(--muted);margin-top:8px}
   .play{position:absolute;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;
@@ -92,7 +101,7 @@
   .empty{color:var(--muted);font-size:14px;padding:16px;margin-top:10px;text-align:center}
 
   /* ---------- logger ---------- */
-  .logger{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  .logger{position:fixed;inset:0;z-index:20;background:var(--glow),var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
   .lg-top{position:relative;padding:calc(env(safe-area-inset-top) + 14px) var(--pad) 0;text-align:center}
   .lg-top .back{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 12px);width:40px;height:40px;background:none;border:0;display:grid;place-items:center}
@@ -251,9 +260,36 @@
   .h-body{display:none;padding:0 14px 16px}
   .hcard.open .h-body{display:block}
   .h-ex{font-size:18px;margin:14px 0 0 4px}
-  .h-body .set{background:var(--card-2)}
+  .h-body .set{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.06);box-shadow:none}
   .set .rm{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:24px}
   .h-del{width:100%;margin-top:16px;color:var(--red)}
+
+  /* ---------- frosted glass (every button except the red main actions) ---------- */
+  .btn:not(.red), .tile .ic, .stepper button, .chips button, .pills, .addset, .set .ok, .lg-top .back,
+  .plan-head .chev, .h-head .chev, .streak, .toast, .rest, .tabbar{
+    background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);
+    -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  .addset{border-style:dashed}
+  .lg-top .back{border-radius:50%}
+  .set.cur .ok{border-color:rgba(227,38,43,.6)}
+  .rest{background:rgba(24,24,28,.55);box-shadow:var(--glass-hi),0 12px 34px rgba(0,0,0,.55)}
+  .toast{background:rgba(30,30,34,.6)}
+
+  /* floating glass tab bar */
+  .tabbar{left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 8px);padding:8px 16px;border-radius:26px;
+    background:rgba(22,22,26,.55);box-shadow:var(--glass-hi),0 12px 34px rgba(0,0,0,.5)}
+  .tabbar button{width:56px;height:44px;border-radius:16px;transition:background .2s,color .2s,transform .15s}
+  .tabbar button.on{background:rgba(227,38,43,.16)}
+
+  /* red main actions: solid, lit from the top, soft red glow */
+  .btn.red, .splash .go, .play, .pills button.on, .chips button.on{
+    background:linear-gradient(180deg,#EF363B,#D21F24);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 22px -8px rgba(227,38,43,.7)}
+
+  /* tap feel */
+  button{transition:transform .15s ease,background .2s,border-color .2s}
+  button:active:not(:disabled){transform:scale(.96)}
+  .today:active, .plan-head:active, .h-head:active, .stat:active, .exrow:active{transform:scale(.985)}
+  @media (prefers-reduced-motion:reduce){ button, button:active{transition:none;transform:none} }
 </style>
 </head>
 <body>
