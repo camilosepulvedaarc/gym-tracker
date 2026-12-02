@@ -235,6 +235,23 @@
   .stepper button{width:48px;height:48px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card-2);font-size:24px}
   .stepper b{font-size:40px;font-weight:800}
   .stepper b small{font-size:16px;color:var(--muted);margin-left:6px;font-family:var(--body);font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
+
+  /* ---------- history ---------- */
+  .hmonth{font-size:20px;margin-top:26px;color:var(--muted)}
+  .hcard{margin-top:12px;overflow:hidden}
+  .h-head{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;background:none;border:0;text-align:left}
+  .h-head .t{flex:1}
+  .h-head b{display:block;font-size:24px;line-height:1.1;margin-top:4px}
+  .h-head .sub{font-size:13.5px;color:var(--muted);margin-top:6px}
+  .h-head .chev{width:32px;height:32px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;transition:transform .2s}
+  .h-head .chev svg{width:16px;height:16px}
+  .hcard.open .chev{transform:rotate(90deg)}
+  .h-body{display:none;padding:0 14px 16px}
+  .hcard.open .h-body{display:block}
+  .h-ex{font-size:18px;margin:14px 0 0 4px}
+  .h-body .set{background:var(--card-2)}
+  .set .rm{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:24px}
+  .h-del{width:100%;margin-top:16px;color:var(--red)}
 </style>
 </head>
 <body>
@@ -271,7 +288,7 @@
     <button class="tile" data-go="splits"><div class="ic card">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.5v3M15 2.5v3M8 11h8M8 15h5"/></svg>
     </div><span class="lbl">Splits</span></button>
-    <button class="tile" data-go="soon"><div class="ic card">
+    <button class="tile" data-go="history"><div class="ic card">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
     </div><span class="lbl">History</span></button>
   </nav>
@@ -302,6 +319,13 @@
   <h1 class="d">Your Plan</h1>
   <p class="intro">Push, Pull, Legs on rotation, 4–5 days a week. Each day is about 16 hard sets in under 45 minutes, built for size. Tap a day to see it or start it.</p>
   <div id="planList"></div>
+</main>
+
+<!-- history -->
+<main class="screen" id="history" hidden>
+  <h1 class="d">History</h1>
+  <p class="intro">Every workout you've finished. Tap one to fix a weight or reps, remove a set, or delete the workout. PRs update on their own.</p>
+  <div id="histList"></div>
 </main>
 
 <!-- progress -->
@@ -460,11 +484,18 @@ const DEFAULT = {
   bw: [],         // {date, w}
   active: null    // in-progress workout, saved on every change
 };
+// fill missing fields from DEFAULT, migrate old versions, drop a workout whose plan is gone
+function normalize(d){
+  d = Object.assign(structuredClone(DEFAULT), d);
+  if ((d.v||1) < 2) { d.splits = structuredClone(PLANS); d.v = 2; }   // swap in the 45-min plans
+  if (d.active && !d.splits.some(s => s.id === d.active.split)) d.active = null;
+  return d;
+}
 let S;
-try { S = JSON.parse(localStorage.getItem(KEY)) || structuredClone(DEFAULT); }
+try { S = normalize(JSON.parse(localStorage.getItem(KEY))); }
 catch { S = structuredClone(DEFAULT); }
-if ((S.v||1) < 2) { S.splits = structuredClone(PLANS); S.v = 2; }   // swap in the 45-min plans
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Couldn't save: phone storage is full"); } };
+navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clear the log
 
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
@@ -502,9 +533,21 @@ function weekStreak(){
   S.sessions.forEach(s => { const w = weekStart(s.start); per[w] = (per[w]||0) + 1; });
   let w = weekStart(Date.now()), n = 0;
   if ((per[w]||0) >= S.goal) n++;
-  w -= WEEK;
-  while ((per[w]||0) >= S.goal) { n++; w -= WEEK; }
+  const back = t => weekStart(t - 3*864e5);
+  w = back(w);
+  while ((per[w]||0) >= S.goal) { n++; w = back(w); }
   return n;
+}
+
+const bestSet = sets => sets.reduce((a,x) => x.w > a.w || (x.w === a.w && x.r > a.r) ? x : a, {w:0, r:0});
+// a PR = the heaviest set of a workout beats every earlier set of that exercise
+function rebuildPRs(){
+  const top = {}; S.prs = [];
+  S.sessions.forEach(s => s.ex.forEach(e => {
+    const b = bestSet(e.sets);
+    if (b.w > 0 && e.id in top && b.w > top[e.id]) S.prs.push({ ex:e.id, name:e.name, w:b.w, r:b.r, date:s.end||s.start, sid:s.id });
+    top[e.id] = Math.max(top[e.id] ?? -Infinity, ...e.sets.map(x => x.w));
+  }));
 }
 
 const volume = s => s.ex.reduce((a,e) => a + e.sets.reduce((b,x) => b + (x.w||0)*(x.r||0), 0), 0);
@@ -608,7 +651,10 @@ function openLogger(){
   renderLogger();
   keepAwake();
   const r = S.active.rest;
-  if (r && r.end > Date.now() && $('rest').classList.contains('off')) startRest(r.end, r.len);
+  if (r && $('rest').classList.contains('off')) {
+    if (r.paused) { startRest(Date.now() + r.left, r.len); rest.paused = true; rest.left = r.left; saveRest(); tick(); }
+    else if (r.end > Date.now()) startRest(r.end, r.len);
+  }
 }
 
 function closeLogger(){
@@ -656,7 +702,8 @@ function renderLogger(scrollTop){
 $('lgSets').addEventListener('input', ev => {
   const inp = ev.target; if (!inp.dataset.k) return;
   const i = +inp.closest('.set').dataset.i;
-  S.active.ex[S.active.idx].sets[i][inp.dataset.k] = inp.value;
+  const st = S.active.ex[S.active.idx].sets[i];
+  st[inp.dataset.k] = inp.value; st.t = 1;   // t: typed by hand, so later carry-over leaves it alone
   save();
 });
 
@@ -666,11 +713,13 @@ $('lgSets').addEventListener('click', ev => {
   const e = S.active.ex[S.active.idx], s = e.sets[i];
   if (!s.done) {
     const w = num(s.w), r = num(s.r);
+    if (w == null || w < 0) { toast('Enter the weight first (0 for bodyweight)'); btn.closest('.set').querySelector('[data-k=w]').focus(); return; }
     if (r == null || r <= 0) { toast('Enter your reps first'); btn.closest('.set').querySelector('[data-k=r]').focus(); return; }
-    s.w = w ?? 0; s.r = r;
-    // carry weight/reps into the next empty set
-    const nx = e.sets[i+1]; if (nx && !nx.done) { if (nx.w === '') nx.w = s.w; if (nx.r === '') nx.r = s.r; }
-    s.done = true;
+    s.w = w; s.r = r;
+    // next set: fill blanks, and take a weight you changed by hand unless you already typed that set
+    const nx = e.sets[i+1];
+    if (nx && !nx.done) { if (nx.w === '' || (s.t && !nx.t)) nx.w = s.w; if (nx.r === '') nx.r = s.r; }
+    s.done = true; s.at = Date.now();
     unlockAudio();
     startRest(Date.now() + (e.rest||S.rest)*1000, e.rest||S.rest);
   } else s.done = false;
@@ -702,16 +751,14 @@ function finishWorkout(){
   if (!ex.length) { if (confirm('No sets checked off. End without saving?')) { S.active = null; save(); stopRest(); closeLogger(); } return; }
   if (A.ex.some(e => e.sets.some(s => !s.done)) && !confirm('Some sets aren\'t checked off. Finish anyway?')) return;
 
-  // PRs: heaviest set beats every earlier set of that exercise
-  const newPRs = [];
-  ex.forEach(e => {
-    const best = e.sets.reduce((a,s) => s.w > a.w || (s.w === a.w && s.r > a.r) ? s : a, {w:-1, r:0});
-    const prev = S.sessions.flatMap(s => s.ex.filter(x => x.id === e.id).flatMap(x => x.sets));
-    if (best.w > 0 && prev.length && prev.every(p => best.w > p.w)) newPRs.push({ ex:e.id, name:e.name, w:best.w, r:best.r, date:Date.now() });
-  });
-  const session = { id: Date.now().toString(36), split: A.split, start: A.start, end: Date.now(), ex };
+  // length from the first to the last checked set, so a workout left open overnight isn't 20 hours
+  const ats = A.ex.flatMap(e => e.sets.filter(s => s.done && s.at).map(s => s.at));
+  let start = A.start, end = Date.now();
+  if (ats.length) { start = Math.max(start, Math.min(...ats) - 10*6e4); end = Math.min(end, Math.max(...ats) + 2*6e4); }
+  const session = { id: Date.now().toString(36), split: A.split, start, end, ex };
   S.sessions.push(session);
-  S.prs.push(...newPRs);
+  rebuildPRs();
+  const newPRs = S.prs.filter(p => p.sid === session.id);
   S.active = null;
   save(); stopRest(); closeLogger();
   const sets = ex.reduce((a,e) => a + e.sets.length, 0);
@@ -748,10 +795,10 @@ function tick(){
 $('restPause').onclick = () => {
   if (rest.paused) { rest.end = Date.now() + rest.left; rest.paused = false; }
   else { rest.left = remaining(); rest.paused = true; }
-  tick();
+  saveRest(); tick();
 };
-$('restPlus').onclick = () => { if (rest.paused) rest.left += 15000; else rest.end += 15000; rest.len += 15;
-  if (S.active?.rest) { S.active.rest = { end: rest.end, len: rest.len }; save(); } tick(); };
+$('restPlus').onclick = () => { if (rest.paused) rest.left += 15000; else rest.end += 15000; rest.len += 15; saveRest(); tick(); };
+function saveRest(){ if (S.active?.rest) { S.active.rest = rest.paused ? { paused: true, left: rest.left, len: rest.len } : { end: rest.end, len: rest.len }; save(); } }
 $('restSkip').onclick = stopRest;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
@@ -765,14 +812,15 @@ let actx;
 function unlockAudio(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} }
 function beep(){
   if (!actx) return;
-  [0, .25, .5].forEach(t => {
+  // iOS suspends audio while the app is in the background: wake it before playing
+  (actx.state === 'running' ? Promise.resolve() : actx.resume()).then(() => [0, .25, .5].forEach(t => {
     const o = actx.createOscillator(), g = actx.createGain();
     o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
     g.gain.setValueAtTime(.0001, actx.currentTime + t);
     g.gain.exponentialRampToValueAtTime(.4, actx.currentTime + t + .02);
     g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + .18);
     o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .2);
-  });
+  })).catch(() => {});
 }
 
 // keep the screen on during a workout where the browser allows it
@@ -846,7 +894,7 @@ function lineChart(el, pts, {unit='lb', area=false, empty='Not enough data yet'}
   };
   const leave = () => { g.style.display = 'none'; tip.style.display = 'none'; };
   svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointerleave', leave);
+  svg.addEventListener('pointerleave', leave); svg.addEventListener('pointercancel', leave);
   svg.addEventListener('pointerup', ev => { if (ev.pointerType !== 'mouse') setTimeout(leave, 1500); });
 }
 
@@ -890,7 +938,7 @@ function renderProgress(){
   $('liftChips').innerHTML = ids.map(id => `<button class="${id===lift?'on':''}" data-lift="${id}">${esc(lifts[id].name)}</button>`).join('');
   const tops = lift ? inR.flatMap(s => {
     const e = s.ex.find(x => x.id === lift); if (!e) return [];
-    const t = e.sets.reduce((a,x) => x.w > a.w || (x.w === a.w && x.r > a.r) ? x : a, {w:0, r:0});
+    const t = bestSet(e.sets);
     return [{ v: t.w, label: dShort(s.start), text: `${t.w} lb × ${t.r}` }];
   }) : [];
   $('liftBest').innerHTML = tops.length ? `${Math.max(...tops.map(t => t.v))}<small>lb</small>` : '–<small>lb</small>';
@@ -900,7 +948,8 @@ function renderProgress(){
   lineChart($('liftChart'), tops, { empty: lift ? 'Log this lift twice to see a trend' : 'Your lifts show up here' });
 
   // sets per muscle, averaged per week, 10–20 zone marked
-  const weeks = Math.max(1, range / 7);
+  const since = S.sessions.length ? (now - S.sessions[0].start) / 864e5 : range;   // a new log isn't spread over a whole year
+  const weeks = Math.max(1, Math.min(range, since) / 7);
   const cnt = Object.fromEntries(MUSCLES.map(m => [m, 0]));
   inR.forEach(s => s.ex.forEach(e => { if (e.muscle in cnt) cnt[e.muscle] += e.sets.length; }));
   const max = 24;
@@ -994,17 +1043,67 @@ $('bkFile').onchange = async ev => {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.sessions) || !Array.isArray(d.splits)) throw 0;
     if (!confirm(`Restore this backup (${d.sessions.length} workouts)? It replaces what's on this phone now.`)) return;
-    S = d; save(); toast('Backup restored'); show('profile');
+    S = normalize(d); S.active = null; stopRest(); save(); toast('Backup restored'); show('profile');
   } catch { toast("That file isn't a gym backup"); }
 };
 
+/* ================= history: fix or delete finished workouts ================= */
+let openHist = null;
+function renderHistory(){
+  const list = S.sessions.slice().reverse();
+  let month = '';
+  $('histList').innerHTML = list.length ? list.map(s => {
+    const m = new Date(s.start).toLocaleDateString('en-US', {month:'long', year:'numeric'});
+    const head = m !== month ? `<h2 class="d hmonth">${m}</h2>` : ''; month = m;
+    const sets = s.ex.reduce((a,e) => a + e.sets.length, 0), mins = s.end ? Math.round((s.end - s.start)/6e4) + ' min · ' : '';
+    return head + `<div class="hcard card ${s.id===openHist?'open':''}" data-id="${s.id}">
+      <button class="h-head"><div class="t"><p class="lbl">${dLong(s.start)}</p><b class="d">${esc(splitById(s.split)?.name || s.split)}</b>
+        <p class="sub">${mins}${sets} set${sets>1?'s':''} · ${fmt(volume(s))} lb</p></div><span class="chev">${chevron}</span></button>
+      <div class="h-body">${s.ex.map((e,ei) => `<p class="h-ex d">${esc(e.name)}</p>` + e.sets.map((x,i) => `
+        <div class="set card" data-e="${ei}" data-i="${i}">
+          <span class="n">Set ${i+1}</span>
+          <input data-k="w" inputmode="decimal" value="${esc(x.w)}" aria-label="${esc(e.name)} set ${i+1} weight">
+          <span class="x">×</span>
+          <input data-k="r" inputmode="numeric" value="${esc(x.r)}" aria-label="${esc(e.name)} set ${i+1} reps">
+          <button class="rm" aria-label="Remove ${esc(e.name)} set ${i+1}">×</button>
+        </div>`).join('')).join('')}
+        <button class="btn d h-del">Delete Workout</button></div></div>`;
+  }).join('') : `<p class="empty card">Finished workouts show up here.</p>`;
+}
+const histSession = el => S.sessions.find(s => s.id === el.closest('.hcard').dataset.id);
+function histChanged(){ rebuildPRs(); save(); renderHistory(); }
+function deleteSession(s){
+  if (!confirm(`Delete ${splitById(s.split)?.name || 'this workout'} from ${dShort(s.start)}? This can't be undone.`)) return;
+  S.sessions = S.sessions.filter(x => x !== s); histChanged(); toast('Workout deleted');
+}
+$('histList').addEventListener('change', ev => {
+  const inp = ev.target; if (!inp.dataset.k) return;
+  const row = inp.closest('.set'), x = histSession(inp).ex[row.dataset.e].sets[row.dataset.i];
+  const v = num(inp.value), k = inp.dataset.k;
+  if (v == null || v < 0 || (k === 'r' && v === 0)) { inp.value = x[k]; toast(k === 'r' ? 'Reps must be 1 or more' : 'Enter a weight (0 for bodyweight)'); return; }
+  x[k] = v; histChanged();
+});
+$('histList').addEventListener('click', ev => {
+  const head = ev.target.closest('.h-head');
+  if (head) { const id = head.closest('.hcard').dataset.id; openHist = openHist === id ? null : id; renderHistory(); return; }
+  const s = ev.target.closest('.hcard') && histSession(ev.target);
+  if (ev.target.closest('.h-del')) return deleteSession(s);
+  const rm = ev.target.closest('.rm'); if (!rm) return;
+  const row = rm.closest('.set'), e = s.ex[row.dataset.e];
+  if (!confirm(`Remove set ${+row.dataset.i+1} of ${e.name}?`)) return;
+  e.sets.splice(row.dataset.i, 1);
+  if (!e.sets.length) s.ex.splice(row.dataset.e, 1);
+  if (!s.ex.length) { S.sessions = S.sessions.filter(x => x !== s); toast('That was the last set, so the workout was removed'); }
+  histChanged();
+});
+
 /* ================= nav ================= */
-const SCREENS = ['home','splits','progress','profile'];
+const SCREENS = ['home','splits','progress','profile','history'];
 function show(name){
   SCREENS.forEach(n => $(n).hidden = n !== name);
   document.querySelectorAll('.tabbar [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === name));
   scrollTo(0,0);
-  ({home: renderHome, splits: renderSplits, progress: renderProgress, profile: renderProfile})[name]();
+  ({home: renderHome, splits: renderSplits, progress: renderProgress, profile: renderProfile, history: renderHistory})[name]();
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   const g = b.dataset.go;

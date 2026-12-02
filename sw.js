@@ -1,5 +1,5 @@
 // Offline cache so the app opens with no signal at the gym. Bump VERSION after any change.
-const VERSION = 'gym-v2';
+const VERSION = 'gym-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-512.png',
   'img/today.webp', 'img/push.webp', 'img/pull.webp', 'img/legs.webp', 'img/splash.webp'];
 
@@ -9,11 +9,16 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('gym-') && k !== VERSION).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
-// Network first so updates show up; cached copy when offline. Also keeps the Google font files.
+// Network first so updates show up; cached copy when offline, or after 3 s of weak gym signal.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => {
+  const cached = () => caches.match(e.request, { ignoreSearch: true });
+  const net = fetch(e.request, { cache: 'no-cache' }).then((r) => {
     if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
     return r;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  });
+  const slow = new Promise((res) => setTimeout(res, 3000));
+  e.respondWith(Promise.race([net, slow])
+    .then((r) => r || cached().then((c) => c || net))
+    .catch(() => cached()));
 });
