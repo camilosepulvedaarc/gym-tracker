@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="12|2026-12-01">
+<meta name="app-version" content="13|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -701,12 +701,16 @@ const SWAPS = {
     alt('sissy','Sissy Squat',[4,5,3,3,5],'Deep quad stretch with body weight. Hard on knees for some.'),
     alt('slext','Single-Leg Extension',[4,4,5,4,5],'Same machine, one leg at a time to fix imbalances.'),
     alt('cyclist','Heels-Up Cyclist Squat',[5,4,3,3,4],'Heels on a plate, narrow stance: lots of quad with a dumbbell or Smith.')]},
+  hipthrust: { sc:[5,2,5,4,3], opts:[
+    alt('gbridge','Machine Glute Bridge',[5,2,5,5,5],'Same hip-thrust movement with quicker setup than a loaded barbell.'),
+    alt('hipext','45° Hip Extension',[4,4,4,5,4],'Toes out, round the upper back a little to put it on the glutes. More load at the stretch.'),
+    alt('kickback','Cable Glute Kickback',[4,3,4,5,4],'One leg at a time, light and easy on the back. Takes longer.')]},
   calf: { sc:[4,4,4,5,4], opts:[
     alt('standcalf','Standing Calf Raise',[5,5,4,5,4],'Straight knees stretch the main calf muscle. Grew calves more than seated raises (Kinoshita 2023).'),
     alt('lpcalf','Leg Press Calf Raise',[5,5,5,5,4],'Straight knees like standing, very stable. Pause at the bottom stretch.'),
     alt('seatcalf','Seated Calf Raise',[3,4,5,5,4],'Mostly the soleus. Grew the visible calf less than standing (Kinoshita 2023).')]}
 };
-const SWAP_SOURCES = 'Haugen 2023 (machines vs free weights) · Maeo 2021 (leg curls) · Maeo 2023 (triceps) · Kinoshita 2023 (calves) · Pedrosa 2023 (preacher curl partials) · Int J Sports Med 2025 (incline vs preacher curls) · Larsen 2025 (lateral raises) · Wolf 2023 (training at long muscle lengths, meta-analysis)';
+const SWAP_SOURCES = 'Haugen 2023 (machines vs free weights) · Maeo 2021 (leg curls) · Maeo 2023 (triceps) · Kinoshita 2023 (calves) · Pedrosa 2023 (preacher curl partials) · Int J Sports Med 2025 (incline vs preacher curls) · Larsen 2025 (lateral raises) · Wolf 2023 (training at long muscle lengths, meta-analysis) · Plotkin 2023 (hip thrust vs squat)';
 
 /* ---------- custom split: templates built from the plan's exercises (so swaps, history and PRs keep working) ----------
    Research behind it: training each muscle ~2x a week (Schoenfeld 2016) and ~10+ hard sets per muscle a week
@@ -716,16 +720,16 @@ const SPLIT_TYPES = {
   ppl: { name:'Push / Pull / Legs', best:[5,6], days:[
     { id:'push', name:'Push Day', img:'push', ex:[['bench',3],['incdb',3],['dbshoulder',2],['lat-raise',3],['pushdown',3],['cablefly',2]] },
     { id:'pull', name:'Pull Day', img:'pull', ex:[['pulldown',3],['csrow',3],['cablerow',2],['facepull',3],['ezcurl',3],['hammer',2]] },
-    { id:'legs', name:'Leg Day',  img:'legs', ex:[['squat',3],['rdl',3],['legpress',2],['legcurl',3],['legext',2],['calf',3]] }]},
+    { id:'legs', name:'Leg Day',  img:'legs', ex:[['squat',3],['rdl',3],['legpress',2],['legcurl',3],['legext',2],['calf',3],['hipthrust',2]] }]},
   ul: { name:'Upper / Lower', best:[4], days:[
     { id:'upa', name:'Upper A', img:'push', ex:[['bench',3],['csrow',3],['lat-raise',3],['ezcurl',2],['pushdown',2],['pulldown',2],['dbshoulder',2]] },
-    { id:'lowa', name:'Lower A', img:'legs', ex:[['squat',3],['legcurl',3],['legpress',2],['legext',2],['calf',3]] },
+    { id:'lowa', name:'Lower A', img:'legs', ex:[['squat',3],['legcurl',3],['hipthrust',2],['legpress',2],['legext',2],['calf',3]] },
     { id:'upb', name:'Upper B', img:'pull', ex:[['incdb',3],['pulldown',3],['lat-raise',3],['hammer',2],['pushdown',2],['cablerow',2],['cablefly',2]] },
-    { id:'lowb', name:'Lower B', img:'legs', ex:[['rdl',3],['legpress',3],['legcurl',2],['legext',3],['calf',3]] }]},
+    { id:'lowb', name:'Lower B', img:'legs', ex:[['rdl',3],['hipthrust',3],['legpress',3],['legcurl',2],['legext',3],['calf',3]] }]},
   fb: { name:'Full Body', best:[2,3], days:[
     { id:'fba', name:'Full Body A', img:'today', ex:[['squat',3],['bench',3],['csrow',3],['lat-raise',3],['ezcurl',2],['legcurl',2],['calf',2]] },
     { id:'fbb', name:'Full Body B', img:'pull', ex:[['rdl',3],['pulldown',3],['incdb',3],['lat-raise',2],['pushdown',2],['legext',2],['calf',2]] },
-    { id:'fbc', name:'Full Body C', img:'legs', ex:[['legpress',3],['cablerow',3],['dbshoulder',2],['lat-raise',2],['hammer',2],['pushdown',2],['calf',3]] }]}
+    { id:'fbc', name:'Full Body C', img:'legs', ex:[['legpress',3],['cablerow',3],['dbshoulder',2],['lat-raise',2],['hammer',2],['pushdown',2],['calf',3],['hipthrust',2]] }]}
 };
 const DAY_NAMES = Object.fromEntries(Object.values(SPLIT_TYPES).flatMap(t => t.days.map(d => [d.id, d.name])));
 const recommendSplit = days => days <= 3 ? 'fb' : days === 4 ? 'ul' : 'ppl';
@@ -738,7 +742,7 @@ const GOALS = { size:'building muscle', strength:'getting stronger', both:'muscl
 function buildPlan(a, old = []){
   const userSwap = e => e.base && e.base !== e.id && (e.user || HOME[e.base] !== e.id);
   const kept = Object.fromEntries(old.flatMap(d => d.ex).filter(userSwap).map(e => [e.base, e]));
-  const defs = Object.fromEntries(PLANS.flatMap(p => p.ex).map(e => [e.id, e]));
+  const defs = Object.fromEntries(ALL_EX.map(e => [e.id, e]));
   const type = SPLIT_TYPES[a.split];
   const days = a.split === 'fb' && a.days <= 2 ? type.days.slice(0, 2) : type.days;
   return days.map(d => {
@@ -766,6 +770,12 @@ function buildPlan(a, old = []){
   });
 }
 
+// exercises outside the default plan that the split templates use
+const EXTRA_EX = [ex('hipthrust','Hip Thrust','Glutes',3,'8–12',90)];
+const ALL_EX = [...PLANS.flatMap(p => p.ex), ...EXTRA_EX];
+// main lifts that also train the glutes hard: count half their sets toward Glutes on Progress
+const ALSO_GLUTES = new Set(['squat','rdl','legpress','hack','bss','smithsq','beltsq','lunge','dbrdl','slrdl','hipext','cyclist']);
+
 const DEFAULT = {
   v: 2, goal: 4, rest: 90,
   splits: PLANS,
@@ -778,7 +788,7 @@ const DEFAULT = {
 function normalize(d){
   d = Object.assign(structuredClone(DEFAULT), d);
   if ((d.v||1) < 2) { d.splits = structuredClone(PLANS); d.v = 2; }   // swap in the 45-min plans
-  if (d.active && !d.splits.some(s => s.id === d.active.split)) d.active = null;
+  if (d.active && !Array.isArray(d.active.ex)) d.active = null;   // a workout carries its own exercises, so a rebuilt plan doesn't break it
   return d;
 }
 let S;
@@ -798,6 +808,8 @@ const WEEK = 7*864e5;
 const ago = t => { const d = Math.round((new Date().setHours(0,0,0,0) - new Date(t).setHours(0,0,0,0))/864e5);
   return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
 const splitById = id => S.splits.find(s => s.id === id);
+// the day being trained, even if the plan was rebuilt mid-workout
+const activeDay = () => splitById(S.active.split) || { name: S.active.name || splitName(S.active.split), img: S.active.img || 'today', muscles: [] };
 const splitName = id => splitById(id)?.name || DAY_NAMES[id] || id;   // old workouts keep a name after a rebuild
 const estMin = sp => Math.round((sp.ex.reduce((a,e) => a + e.sets*(40 + (e.rest||S.rest)), 0) + 300 + 60*sp.ex.length) / 60);
 const mmss = sec => Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0');
@@ -852,7 +864,7 @@ function renderHome(){
   const n = weekStreak();
   $('streak').innerHTML = flame + (n ? `${n} Week Streak` : S.sessions.length ? 'Hit your weekly goal' : 'Start your streak');
 
-  const sp = S.active ? splitById(S.active.split) : nextSplit();
+  const sp = S.active ? activeDay() : nextSplit();
   $('todayLbl').textContent = S.active ? 'In Progress' : "Today's Workout";
   $('todayName').textContent = sp.name;
   $('todaySub').textContent = S.active
@@ -919,12 +931,12 @@ function lastSetsFor(exId){
 
 function startWorkout(splitId){
   if (S.active && splitId && S.active.split !== splitId) {
-    if (!confirm(`You have a ${splitById(S.active.split).name} in progress. Discard it and start this one?`)) return;
+    if (!confirm(`You have a ${activeDay().name} in progress. Discard it and start this one?`)) return;
     S.active = null; stopRest();
   }
   if (!S.active) {
     const sp = splitById(splitId) || nextSplit();
-    S.active = { split: sp.id, start: Date.now(), idx: 0, ex: sp.ex.map(e => {
+    S.active = { split: sp.id, name: sp.name, img: sp.img, start: Date.now(), idx: 0, ex: sp.ex.map(e => {
       const last = lastSetsFor(e.id) || [];
       const count = Math.max(e.sets, last.length);
       return { id:e.id, base:e.base||e.id, name:e.name, muscle:e.muscle, reps:e.reps, rest:e.rest||S.rest,
@@ -955,10 +967,11 @@ function closeLogger(){
   $('tabbar').hidden = false;
   releaseAwake();
   show(SCREENS.find(n => !$(n).hidden) || 'home');
+  if (!S.active && !S.profile) openSetup(false);
 }
 
 function renderLogger(scrollTop){
-  const A = S.active, sp = splitById(A.split), e = A.ex[A.idx];
+  const A = S.active, sp = activeDay(), e = A.ex[A.idx];
   const total = A.ex.reduce((a,x) => a + x.sets.length, 0);
   const done = A.ex.reduce((a,x) => a + x.sets.filter(s => s.done).length, 0);
   $('lgTitle').textContent = sp.name;
@@ -1091,7 +1104,7 @@ const planToast = (op, n) => toast(n > 1 ? `${op.name} is in your plan on ${n} d
 function openSwap(ctx){
   swapCtx = ctx && ctx.split ? ctx : null;
   const e = swapItem(), key = e.base || e.id, sw = SWAPS[key]; if (!sw) return;
-  const origName = PLANS.flatMap(p => p.ex).find(x => x.id === key)?.name || e.name;
+  const origName = ALL_EX.find(x => x.id === key)?.name || e.name;
   const orig = { id:key, name:origName, sc:sw.sc, why:'Where your plan started.' };
   const list = [orig, ...sw.opts];
   $('swapSheet').innerHTML = `<div class="grab"></div><button class="shut" aria-label="Close">×</button><h3 class="d" id="swTitle">Swap ${esc(e.name)}</h3>
@@ -1105,7 +1118,7 @@ function openSwap(ctx){
 function closeSwap(){ $('swapBg').classList.remove('on'); $('swapSheet').classList.remove('on'); }
 function doSwap(newId, always){
   const A = S.active, e = swapItem(), key = e.base || e.id, sw = SWAPS[key];
-  const op = newId === key ? { id:key, name:PLANS.flatMap(p => p.ex).find(x => x.id === key).name } : sw.opts.find(x => x.id === newId);
+  const op = newId === key ? { id:key, name:ALL_EX.find(x => x.id === key).name } : sw.opts.find(x => x.id === newId);
   if (swapCtx) { const n = swapInPlan(planDays(), key, op); if (!swapCtx.draft) save(); closeSwap(); SU ? renderSetup() : renderSplits(); return planToast(op, n); }
   if (e.sets.some(x => x.done) && !confirm(`You've checked off sets of ${e.name}. Swap anyway? Those sets won't be saved.`)) return;
   const last = lastSetsFor(op.id) || [];
@@ -1217,7 +1230,7 @@ $('planList').onclick = ev => {
 /* ================= progress ================= */
 const RANGES = [['W',7],['M',30],['3M',91],['6M',182],['Y',365]];
 let range = 30, lift = null;
-const MUSCLES = ['Chest','Back','Shoulders','Quads','Hamstrings','Biceps','Triceps','Calves'];
+const MUSCLES = ['Chest','Back','Shoulders','Quads','Hamstrings','Glutes','Biceps','Triceps','Calves'];
 const dShort = t => new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'});
 
 // one-series line/area chart: 2px line, crosshair + tooltip on touch or hover
@@ -1310,13 +1323,14 @@ function renderProgress(){
   const since = S.sessions.length ? (now - S.sessions[0].start) / 864e5 : range;   // a new log isn't spread over a whole year
   const weeks = Math.max(1, Math.min(range, since) / 7);
   const cnt = Object.fromEntries(MUSCLES.map(m => [m, 0]));
-  inR.forEach(s => s.ex.forEach(e => { if (e.muscle in cnt) cnt[e.muscle] += e.sets.length; }));
+  inR.forEach(s => s.ex.forEach(e => { if (e.muscle in cnt) cnt[e.muscle] += e.sets.length;
+    if (e.muscle !== 'Glutes' && ALSO_GLUTES.has(e.id)) cnt.Glutes += e.sets.length / 2; }));
   const max = 24;
   $('musCard').innerHTML = MUSCLES.map(m => { const v = Math.round(cnt[m] / weeks * 10) / 10;
     return `<div class="mus" title="${m}: ${v} sets/week"><span class="lbl">${m}</span>
       <div class="track"><span class="zone" style="left:${10/max*100}%;width:${10/max*100}%"></span><i style="width:${Math.min(100, v/max*100)}%"></i></div>
       <b class="d">${v}</b></div>`; }).join('') +
-    `<p class="legend">Hard sets per week${range > 7 ? ', averaged' : ''}. Dashed lines mark 10–20, a common range for growth.</p>`;
+    `<p class="legend">Hard sets per week${range > 7 ? ', averaged' : ''}. Dashed lines mark 10–20, a common range for growth. Squats, RDLs, leg press and lunges count half toward Glutes.</p>`;
 
   // all-time best set per exercise
   const best = {};
@@ -1474,7 +1488,6 @@ function aboutMe(){
 const STEPS = ['goal','days','minutes','split','equip','review'];
 let SU = null;   // setup in progress: {step, a:answers, rebuild, old:splits before}
 function openSetup(rebuild){
-  if (S.active) return toast('Finish or discard your workout first');
   const p = P();
   SU = { step:0, rebuild, old:structuredClone(S.splits),
     a: p ? { ...p } : { goal:'size', days:4, minutes:45, split:null, equip:'gym' } };
