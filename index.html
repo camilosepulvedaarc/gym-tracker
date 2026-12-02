@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="9|2026-12-01">
+<meta name="app-version" content="10|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -209,7 +209,10 @@
   .plan.open .chev{transform:rotate(90deg)}
   .plan-body{display:none;padding:0 18px 18px}
   .plan.open .plan-body{display:block}
-  .pex{display:flex;align-items:baseline;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+  .pex{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .pswap{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi)}
+  .pswap svg{width:16px;height:16px}
   .pex b{flex:1;font-size:18px}
   .pex span{font-size:13.5px;color:var(--muted);white-space:nowrap}
   .plan-body .btn{width:100%;margin-top:10px}
@@ -337,6 +340,7 @@
   .blocks i.gain, .key i.gain{background:#FF4A4F;box-shadow:0 0 10px rgba(255,74,79,.55)}
   .opt .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   .opt .acts .btn{height:46px;font-size:17px}
+  .opt .acts.one{grid-template-columns:1fr}
   .sheet .src{font-size:12px;line-height:1.5;color:var(--muted);margin-top:18px}
 </style>
 </head>
@@ -952,32 +956,37 @@ function finishWorkout(){
 function blocks(v, base){   // red = this option, outlined = what the original had that this one loses
   return '<div class="blocks">' + [1,2,3,4,5].map(i => `<i class="${i <= v ? (base && i > base ? 'f gain' : 'f') : i <= base ? 'lost' : ''}"></i>`).join('') + '</div>';
 }
-function optCard(op, base, cur, isOrig){
+function optCard(op, base, cur, isOrig, plan){
   const meters = TRAITS.map((t,i) => { const d = op.sc[i] - base.sc[i];
     return `<div class="meter" aria-label="${t}: ${op.sc[i]} of 5${isOrig ? '' : `, original ${base.sc[i]}`}"><span class="lbl">${t}</span>${blocks(op.sc[i], isOrig ? 0 : base.sc[i])}
       <span class="dv ${d > 0 && !isOrig ? 'up' : ''}">${isOrig ? op.sc[i] : d > 0 ? '+' + d : d < 0 ? '−' + -d : '='}</span></div>`; }).join('');
   return `<div class="opt card ${cur ? 'cur' : ''}" data-id="${op.id}">
     <b class="n d">${esc(op.name)}${cur ? '<span class="tag">Current</span>' : isOrig ? '<span class="tag">Original</span>' : ''}</b>
     <p class="why">${esc(op.why)}</p>${meters}
-    ${cur ? '' : `<div class="acts"><button class="btn d" data-k="today">Just Today</button><button class="btn d" data-k="always">Always</button></div>`}</div>`;
+    ${cur ? '' : plan ? `<div class="acts one"><button class="btn d" data-k="always">Use This</button></div>`
+      : `<div class="acts"><button class="btn d" data-k="today">Just Today</button><button class="btn d" data-k="always">Always</button></div>`}</div>`;
 }
-function openSwap(){
-  const e = S.active.ex[S.active.idx], key = e.base || e.id, sw = SWAPS[key]; if (!sw) return;
+let swapCtx = null;   // null = the exercise in today's workout; {split, i} = an exercise in the plan (Splits screen)
+const swapItem = () => swapCtx ? splitById(swapCtx.split).ex[swapCtx.i] : S.active.ex[S.active.idx];
+function openSwap(ctx){
+  swapCtx = ctx && ctx.split ? ctx : null;
+  const e = swapItem(), key = e.base || e.id, sw = SWAPS[key]; if (!sw) return;
   const origName = PLANS.flatMap(p => p.ex).find(x => x.id === key)?.name || e.name;
   const orig = { id:key, name:origName, sc:sw.sc, why:'Where your plan started.' };
   const list = [orig, ...sw.opts];
   $('swapSheet').innerHTML = `<div class="grab"></div><button class="shut" aria-label="Close">×</button><h3 class="d" id="swTitle">Swap ${esc(e.name)}</h3>
-    <p class="lead">Same muscle, same sets and rest. Each option has its own history and PRs.</p>
+    <p class="lead">${swapCtx ? 'Changes your plan from your next workout on.' : 'Same muscle, same sets and rest.'} Each option has its own history and PRs.</p>
     <div class="key"><span><i class="f"></i>This option</span><span><i class="gain"></i>Gained</span><span><i class="lost"></i>Lost vs original</span></div>
-    ${list.map(op => optCard(op, orig, op.id === e.id, op === orig)).join('')}
+    ${list.map(op => optCard(op, orig, op.id === e.id, op === orig, !!swapCtx)).join('')}
     <p class="src">Scores are Claude's judgment from hypertrophy research, not lab measurements. Sources: ${SWAP_SOURCES}.</p>`;
   $('swapSheet').scrollTop = 0;
   $('swapBg').classList.add('on'); $('swapSheet').classList.add('on');
 }
 function closeSwap(){ $('swapBg').classList.remove('on'); $('swapSheet').classList.remove('on'); }
 function doSwap(newId, always){
-  const A = S.active, e = A.ex[A.idx], key = e.base || e.id, sw = SWAPS[key];
+  const A = S.active, e = swapItem(), key = e.base || e.id, sw = SWAPS[key];
   const op = newId === key ? { id:key, name:PLANS.flatMap(p => p.ex).find(x => x.id === key).name } : sw.opts.find(x => x.id === newId);
+  if (swapCtx) { Object.assign(e, { id:op.id, name:op.name, base:key }); save(); closeSwap(); renderSplits(); return toast(`${op.name} is in your plan now`); }
   if (e.sets.some(x => x.done) && !confirm(`You've checked off sets of ${e.name}. Swap anyway? Those sets won't be saved.`)) return;
   const last = lastSetsFor(op.id) || [];
   Object.assign(e, { id:op.id, name:op.name, sets: e.sets.map((_,i) => { const l = last[i] || last[last.length-1];
@@ -986,7 +995,7 @@ function doSwap(newId, always){
   save(); closeSwap(); renderLogger(true);
   toast(always ? `${op.name} is in your plan now` : `Swapped to ${op.name} for today`);
 }
-$('lgSwap').onclick = openSwap;
+$('lgSwap').onclick = () => openSwap();
 $('swapBg').onclick = closeSwap;
 $('swapSheet').onclick = ev => { if (ev.target.closest('.shut')) return closeSwap(); const b = ev.target.closest('[data-k]'); if (b) doSwap(b.closest('.opt').dataset.id, b.dataset.k === 'always'); };
 
@@ -1067,7 +1076,7 @@ function renderSplits(){
         <span class="chev">${chevron}</span>
       </button>
       <div class="plan-body">
-        ${sp.ex.map(e => `<div class="pex"><b class="d">${esc(e.name)}</b><span>${e.sets} × ${e.reps} · rest ${mmss(e.rest||S.rest)}</span></div>`).join('')}
+        ${sp.ex.map((e,i) => `<div class="pex"><b class="d">${esc(e.name)}</b><span>${e.sets} × ${e.reps} · rest ${mmss(e.rest||S.rest)}</span>${SWAPS[e.base||e.id] ? `<button class="pswap" data-swap="${sp.id}" data-i="${i}" aria-label="Swap ${esc(e.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>` : ''}</div>`).join('')}
         <button class="btn red d" data-start="${sp.id}">${S.active && S.active.split===sp.id ? 'Resume' : 'Start'} ${esc(sp.name)}</button>
       </div></div>`;
   }).join('');
@@ -1075,6 +1084,8 @@ function renderSplits(){
 $('planList').onclick = ev => {
   const st = ev.target.closest('[data-start]');
   if (st) return startWorkout(st.dataset.start);
+  const sw = ev.target.closest('[data-swap]');
+  if (sw) return openSwap({ split: sw.dataset.swap, i: +sw.dataset.i });
   const plan = ev.target.closest('.plan-head')?.parentElement; if (!plan) return;
   openPlan = openPlan === plan.dataset.id ? null : plan.dataset.id;
   renderSplits();
