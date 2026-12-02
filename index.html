@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="7|2026-12-01">
+<meta name="app-version" content="8|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -277,6 +277,8 @@
     background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);
     -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
   .addset{border-style:dashed}
+  .setbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .addset:disabled{opacity:.35}
   .lg-top .back{border-radius:50%}
   .set.cur .ok{border-color:rgba(227,38,43,.6)}
   .rest{background:rgba(24,24,28,.55);box-shadow:var(--glass-hi),0 12px 34px rgba(0,0,0,.55)}
@@ -467,7 +469,10 @@
   </div>
   <div class="sets">
     <div id="lgSets"></div>
-    <button class="addset" id="lgAdd">+ Add Set</button>
+    <div class="setbtns">
+      <button class="addset" id="lgRm">− Remove Set</button>
+      <button class="addset" id="lgAdd">+ Add Set</button>
+    </div>
   </div>
   <div class="steps">
     <button class="btn d" id="lgPrev">‹ Prev</button>
@@ -734,6 +739,7 @@ function renderLogger(scrollTop){
     </div>`).join('');
 
   $('lgPrev').disabled = A.idx === 0;
+  $('lgRm').disabled = e.sets.length <= 1;
   const lastEx = A.idx === A.ex.length-1;
   $('lgNext').textContent = lastEx ? 'Finish Workout' : 'Next ›';
 
@@ -772,6 +778,12 @@ $('lgSets').addEventListener('click', ev => {
   save(); renderLogger();
 });
 
+$('lgRm').onclick = () => {   // removes the last set; asks first if it's already checked off
+  const e = S.active.ex[S.active.idx], l = e.sets[e.sets.length-1];
+  if (e.sets.length <= 1) return;
+  if (l.done && !confirm(`Set ${e.sets.length} is checked off. Remove it?`)) return;
+  e.sets.pop(); save(); renderLogger();
+};
 $('lgAdd').onclick = () => {
   const e = S.active.ex[S.active.idx], l = e.sets[e.sets.length-1];
   e.sets.push({ w: l ? l.w : '', r: l ? l.r : '', done: false });
