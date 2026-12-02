@@ -1,5 +1,5 @@
 // Offline cache so the app opens with no signal at the gym. Bump VERSION after any change.
-const VERSION = 'gym-v1';
+const VERSION = 'gym-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-512.png',
   'img/today.webp', 'img/push.webp', 'img/pull.webp', 'img/legs.webp', 'img/splash.webp'];
 

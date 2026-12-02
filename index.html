@@ -224,6 +224,17 @@
   .mus .track .zone{position:absolute;top:-3px;bottom:-3px;border-left:1px dashed #55555C;border-right:1px dashed #55555C}
   .mus b{font-size:19px;text-align:right}
   .legend{font-size:12.5px;color:var(--muted);margin-top:12px}
+
+  /* ---------- profile ---------- */
+  .pcard{padding:18px;margin-top:16px}
+  .pcard h3{font-size:24px;line-height:1}
+  .pcard p.txt{color:var(--muted);font-size:14px;line-height:1.45;margin-top:8px}
+  .pcard .btn{width:100%;margin-top:14px}
+  .pcard .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stepper{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  .stepper button{width:48px;height:48px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card-2);font-size:24px}
+  .stepper b{font-size:40px;font-weight:800}
+  .stepper b small{font-size:16px;color:var(--muted);margin-left:6px;font-family:var(--body);font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
 </style>
 </head>
 <body>
@@ -334,6 +345,40 @@
   </section>
 </main>
 
+<!-- profile -->
+<main class="screen" id="profile" hidden>
+  <h1 class="d">Profile</h1>
+
+  <div class="pcard card">
+    <h3 class="d">Ask Claude for Advice</h3>
+    <p class="txt">Sends your plan, workouts and body weight as text with a short request for advice. Paste it into a Claude chat and Claude will review your progress, volume and session times and suggest changes.</p>
+    <p class="txt" id="exInfo"></p>
+    <div class="row2">
+      <button class="btn d" id="exCopy">Copy</button>
+      <button class="btn red d" id="exShare">Share</button>
+    </div>
+  </div>
+
+  <div class="pcard card">
+    <h3 class="d">Weekly Goal</h3>
+    <div class="stepper">
+      <button id="goalMinus" aria-label="Fewer workouts">−</button>
+      <b class="d" id="goalVal"></b>
+      <button id="goalPlus" aria-label="More workouts">+</button>
+    </div>
+  </div>
+
+  <div class="pcard card">
+    <h3 class="d">Backup</h3>
+    <p class="txt">Your data only lives on this phone. Save a backup file now and then (to Files or iCloud) so nothing is lost if you delete the app.</p>
+    <div class="row2">
+      <button class="btn d" id="bkRestore">Restore</button>
+      <button class="btn d" id="bkSave">Save Backup</button>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  </div>
+</main>
+
 <!-- workout logger -->
 <section class="logger" id="logger" hidden>
   <div class="lg-top">
@@ -381,7 +426,7 @@
   <button class="on" aria-label="Home" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
   <button aria-label="Workout" data-go="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></button>
   <button aria-label="Progress" data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20v-6M12 20V9M18 20V4"/></svg></button>
-  <button aria-label="Profile" data-go="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  <button aria-label="Profile" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -881,13 +926,85 @@ $('pgPRs').onclick = ev => { if (ev.target.id === 'prMore') { showAllPRs = !show
 $('range').onclick = ev => { const b = ev.target.closest('[data-d]'); if (b) { range = +b.dataset.d; renderProgress(); } };
 $('liftChips').onclick = ev => { const b = ev.target.closest('[data-lift]'); if (b) { lift = b.dataset.lift; renderProgress(); } };
 
+/* ================= profile: export for Claude, goal, backup ================= */
+const dLong = t => new Date(t).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+const MAX_EXPORT = 150;   // newest workouts kept in the text, so the paste stays a sensible length
+
+function exportText(){
+  const ss = S.sessions.slice(-MAX_EXPORT);
+  const L = [];
+  L.push(`GYM LOG EXPORT · ${dLong(Date.now())}`);
+  L.push('');
+  L.push('Please analyze my training and give me specific, practical advice: how each main lift is progressing, weekly sets per muscle, consistency against my weekly goal, whether sessions stay under 45 minutes, and what to change in my plan (exercises, sets, reps, rest, weights to use next time).');
+  L.push('');
+  L.push(`About me: goal is mostly muscle size. Push/Pull/Legs on rotation, 4–5 days a week, full gym, max 45 minutes a session. Weekly goal: ${S.goal} workouts. Weights in lb. Sets below are working sets as weight×reps.`);
+  L.push('');
+  L.push('MY PLAN');
+  S.splits.forEach(sp => L.push(`${sp.name}: ` + sp.ex.map(e => `${e.name} ${e.sets}×${e.reps} (rest ${mmss(e.rest||S.rest)})`).join('; ')));
+  L.push('');
+  L.push('BODY WEIGHT');
+  L.push(S.bw.length ? S.bw.map(b => `${dShort(b.date)}: ${b.w} lb`).join(' · ') : 'not logged');
+  L.push('');
+  L.push(`WORKOUTS (${ss.length}${S.sessions.length > ss.length ? ` most recent of ${S.sessions.length}` : ''}, oldest first)`);
+  if (!ss.length) L.push('none logged yet');
+  ss.forEach(s => {
+    const mins = s.end ? ` · ${Math.round((s.end - s.start)/6e4)} min` : '';
+    L.push(`${dLong(s.start)} · ${splitById(s.split)?.name || s.split}${mins}`);
+    s.ex.forEach(e => L.push(`- ${e.name}: ${e.sets.map(x => `${x.w}×${x.r}`).join(', ')}`));
+  });
+  return L.join('\n');
+}
+
+function renderProfile(){
+  const n = S.sessions.length;
+  $('exInfo').textContent = n
+    ? `${n} workout${n>1?'s':''} logged since ${dShort(S.sessions[0].start)}.`
+    : 'No workouts logged yet. Log a few first so there is something to review.';
+  $('goalVal').innerHTML = `${S.goal}<small>a week</small>`;
+}
+
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }
+}
+$('exCopy').onclick = async () => toast(await copyText(exportText()) ? 'Copied. Paste it into Claude.' : 'Copy failed. Try Share.');
+$('exShare').onclick = async () => {
+  const text = exportText();
+  if (navigator.share) { try { await navigator.share({ title: 'Gym log', text }); } catch {} }
+  else toast(await copyText(text) ? 'Copied. Paste it into Claude.' : 'Sharing not available here');
+};
+
+$('goalMinus').onclick = () => { S.goal = Math.max(1, S.goal - 1); save(); renderProfile(); };
+$('goalPlus').onclick = () => { S.goal = Math.min(7, S.goal + 1); save(); renderProfile(); };
+
+$('bkSave').onclick = async () => {
+  const name = `gym-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const file = new File([JSON.stringify(S)], name, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch {} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('bkRestore').onclick = () => $('bkFile').click();
+$('bkFile').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.sessions) || !Array.isArray(d.splits)) throw 0;
+    if (!confirm(`Restore this backup (${d.sessions.length} workouts)? It replaces what's on this phone now.`)) return;
+    S = d; save(); toast('Backup restored'); show('profile');
+  } catch { toast("That file isn't a gym backup"); }
+};
+
 /* ================= nav ================= */
-const SCREENS = ['home','splits','progress'];
+const SCREENS = ['home','splits','progress','profile'];
 function show(name){
   SCREENS.forEach(n => $(n).hidden = n !== name);
   document.querySelectorAll('.tabbar [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === name));
   scrollTo(0,0);
-  ({home: renderHome, splits: renderSplits, progress: renderProgress})[name]();
+  ({home: renderHome, splits: renderSplits, progress: renderProgress, profile: renderProfile})[name]();
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   const g = b.dataset.go;
