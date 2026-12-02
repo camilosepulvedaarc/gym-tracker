@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="8|2026-12-01">
+<meta name="app-version" content="9|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -299,6 +299,45 @@
   button:active:not(:disabled){transform:scale(.96)}
   .today:active, .plan-head:active, .h-head:active, .stat:active, .exrow:active{transform:scale(.985)}
   @media (prefers-reduced-motion:reduce){ button, button:active{transition:none;transform:none} }
+
+  /* ---------- swap sheet ---------- */
+  .swapbtn{position:absolute;right:var(--pad);top:14px;z-index:2;height:38px;padding:0 14px;border-radius:99px;display:flex;align-items:center;gap:7px;
+    font-size:13.5px;font-weight:600;color:#fff;background:rgba(20,20,23,.35);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);
+    -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  .swapbtn svg{width:16px;height:16px}
+  .sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s;pointer-events:none}
+  .sheet-bg.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:10px var(--pad) calc(env(safe-area-inset-bottom) + 20px);border-radius:26px 26px 0 0;
+    background:rgba(18,18,21,.82);border-top:1px solid var(--glass-line);box-shadow:var(--glass-hi),0 -20px 50px rgba(0,0,0,.5);
+    -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);
+    transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .sheet.on{transform:none}
+  .sheet .shut{position:absolute;right:16px;top:14px;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1;color:#fff;
+    background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi)}
+  .sheet .grab{width:40px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 14px}
+  .sheet h3{font-size:30px;line-height:1;padding-right:48px}
+  .sheet .lead{color:var(--muted);font-size:14px;line-height:1.45;margin-top:8px}
+  .key{display:flex;gap:16px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .key span{display:inline-flex;align-items:center;gap:6px}
+  .key i{width:16px;height:9px;border-radius:3px}
+  .opt{padding:16px;margin-top:12px}
+  .opt.cur{border-color:rgba(227,38,43,.55)}
+  .opt b.n{font-size:22px;line-height:1.05}
+  .opt .tag{font-family:var(--body);font-style:normal;font-size:11px;letter-spacing:.1em;color:var(--red);margin-left:8px;vertical-align:3px}
+  .opt .why{color:#C9C9CF;font-size:13.5px;line-height:1.45;margin-top:6px}
+  .meter{display:grid;grid-template-columns:72px 1fr 30px;align-items:center;gap:10px;margin-top:9px}
+  .meter .lbl{font-size:10.5px;color:var(--muted)}
+  .blocks{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .blocks i, .key i{height:10px;border-radius:3px;background:rgba(255,255,255,.07)}
+  .blocks i.f, .key i.f{background:var(--red)}
+  .blocks i.lost, .key i.lost{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+  .meter .dv{font-size:12.5px;font-weight:600;text-align:right;color:var(--muted)}
+  .meter .dv.up{color:var(--green)}
+  .blocks i.gain, .key i.gain{background:#FF4A4F;box-shadow:0 0 10px rgba(255,74,79,.55)}
+  .opt .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .opt .acts .btn{height:46px;font-size:17px}
+  .sheet .src{font-size:12px;line-height:1.5;color:var(--muted);margin-top:18px}
 </style>
 </head>
 <body>
@@ -461,6 +500,7 @@
     <div class="bar"><i id="lgBar"></i></div>
   </div>
   <div class="hero" id="lgHero">
+    <button class="swapbtn" id="lgSwap" aria-label="Swap this exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Swap</button>
     <div class="cap">
       <p class="exname d" id="lgEx"></p>
       <p class="target" id="lgTarget"></p>
@@ -485,6 +525,8 @@
 </section>
 
 <!-- rest timer -->
+<div class="sheet-bg" id="swapBg"></div>
+<div class="sheet" id="swapSheet" role="dialog" aria-modal="true" aria-labelledby="swTitle"></div>
 <div class="rest off" id="rest">
   <span class="lbl">Rest</span>
   <div class="t"><b class="d" id="restT">1:30</b></div>
@@ -527,6 +569,88 @@ const PLANS = [
     ex('legpress','Leg Press','Quads',2,'10–15',90), ex('legcurl','Leg Curl','Hamstrings',3,'10–15',60),
     ex('legext','Leg Extension','Quads',2,'12–15',60), ex('calf','Calf Raise','Calves',3,'10–15',45)]}
 ];
+/* Swap options for every plan exercise, from hypertrophy research (sources shown in the sheet).
+   Scores 1-5 are Claude's judgment from that research, not lab measurements:
+   target = load on the target muscle, stretch = load where the muscle is long, stable = easy to push hard safely,
+   joints = joint-friendly, setup = quick to set up / usually free. */
+const TRAITS = ['Target','Stretch','Stability','Joints','Setup'];
+const alt = (id, name, sc, why) => ({id, name, sc, why});
+const SWAPS = {
+  bench: { sc:[5,3,3,3,3], opts:[
+    alt('dbbench','Dumbbell Bench Press',[5,4,3,4,4],'Deeper stretch at the bottom and each side works on its own. Harder to load very heavy.'),
+    alt('machpress','Machine Chest Press',[5,3,5,5,5],'Most stable, so you can push close to failure with no spotter. Machines build muscle as well as free weights (Haugen 2023).'),
+    alt('smithbench','Smith Machine Bench',[5,3,4,3,4],'Same movement as the bench on a fixed bar path. Safe to go heavy alone.')]},
+  incdb: { sc:[5,4,3,4,4], opts:[
+    alt('incbb','Incline Barbell Press',[5,3,3,3,3],'Lets you load heavier, but less stretch and a fixed hand position.'),
+    alt('incmach','Incline Machine Press',[5,3,5,5,5],'Very stable and quick to adjust. Good when the benches are taken.'),
+    alt('lowfly','Low-to-High Cable Fly',[4,4,4,5,4],'Upper chest with no triceps involved. Easy on shoulders; lighter loads.')]},
+  dbshoulder: { sc:[4,4,3,3,4], opts:[
+    alt('machshoulder','Machine Shoulder Press',[4,3,5,4,5],'Most stable press, easy to push hard. Fixed path suits most people.'),
+    alt('smithohp','Smith Shoulder Press',[4,3,4,3,4],'Heavier loading with a guided bar. Seat it slightly in front of you.'),
+    alt('cablelat','Cable Lateral Raise',[4,4,4,5,4],'Your bench and incline already hit front delts hard. This trades the press for more side-delt work.')]},
+  'lat-raise': { sc:[5,2,4,5,5], opts:[
+    alt('cablelat','Cable Lateral Raise',[5,4,4,5,4],'Keeps tension at the bottom where dumbbells go light. Grew side delts about the same as dumbbells (Larsen 2025), so pick by feel.'),
+    alt('machlat','Machine Lateral Raise',[5,3,5,5,5],'Steady tension and no swinging. Easy to take to failure.'),
+    alt('leanlat','Lean-Away Lateral Raise',[5,3,3,5,5],'Hold a post and lean out: more load at the bottom with just a dumbbell.')]},
+  pushdown: { sc:[4,2,5,5,5], opts:[
+    alt('ohext','Overhead Cable Extension',[5,5,4,4,4],'Stretches the long head of the triceps. Built more triceps than pushdowns in a 12-week study (Maeo 2023).'),
+    alt('skull','EZ-Bar Skull Crusher',[5,4,3,3,4],'Good stretch and heavy loading. Can bother elbows; lower the bar behind your head.'),
+    alt('dbohext','Overhead Dumbbell Extension',[5,5,3,3,5],'Same stretch as the cable version with one dumbbell. Harder on elbows and shoulders.')]},
+  cablefly: { sc:[4,4,4,5,4], opts:[
+    alt('pecdeck','Pec Deck',[4,4,5,5,5],'Very stable and quick. Easy to train to failure.'),
+    alt('dbfly','Dumbbell Fly',[4,5,3,3,4],'Biggest stretch but no tension at the top. Go lighter and control the bottom.'),
+    alt('defpush','Deficit Push-Up',[4,4,3,4,5],'Hands on plates for extra depth. No machine needed; add a plate on your back to load it.')]},
+  pulldown: { sc:[5,4,4,4,5], opts:[
+    alt('pullup','Pull-Up / Chin-Up',[5,4,3,4,4],'Works the lats about the same as pulldowns. Hard to hit 8-12 reps unless you add or assist weight.'),
+    alt('sapd','Single-Arm Cable Pulldown',[5,5,4,5,4],'Bigger stretch for each lat and a free path for the elbow. Takes twice as long.'),
+    alt('pullover','Machine Pullover',[4,5,5,5,3],'Lats only, no biceps limiting you. Not every gym has one.')]},
+  csrow: { sc:[5,4,5,4,4], opts:[
+    alt('dbrow','One-Arm Dumbbell Row',[5,4,3,4,5],'Big stretch, one side at a time. Brace on a bench to keep the lower back out of it.'),
+    alt('machrow','Machine Row',[5,4,5,5,5],'Same chest support, fixed path, quick to set up.'),
+    alt('bbrow','Barbell Row',[5,3,2,2,4],'Heavy loading but tires the lower back, which you need for RDLs.')]},
+  cablerow: { sc:[5,4,4,4,5], opts:[
+    alt('sacrow','Single-Arm Cable Row',[5,5,4,5,4],'More reach and stretch per side. Takes longer.'),
+    alt('widerow','Wide-Grip Cable Row',[4,4,4,4,5],'Elbows out shifts work to the upper back and rear delts.'),
+    alt('invrow','Inverted Row',[4,3,3,4,4],'Body weight under a bar or Smith. Raise your feet to make it harder.')]},
+  facepull: { sc:[4,3,4,5,4], opts:[
+    alt('revpec','Reverse Pec Deck',[5,3,5,5,5],'The most direct rear-delt work, very stable.'),
+    alt('cablerdf','Cable Rear Delt Fly',[5,4,4,5,4],'Cross the cables for tension when the rear delts are stretched.'),
+    alt('dbrdf','Bent-Over Rear Delt Fly',[4,2,3,4,5],'Just dumbbells, but tension drops at the bottom. Keep it light and strict.')]},
+  ezcurl: { sc:[5,3,3,4,5], opts:[
+    alt('inclcurl','Incline Dumbbell Curl',[5,5,3,4,5],'Arms behind you stretch the biceps. Grew the upper biceps more than preacher curls (2025 study).'),
+    alt('preacher','Preacher Curl',[5,4,5,4,4],'No cheating, hardest at the stretched bottom. The bottom half builds most (Pedrosa 2023); grows the lower biceps more.'),
+    alt('bayes','Bayesian Cable Curl',[5,5,4,5,4],'Face away from the cable: constant tension and a big stretch.')]},
+  hammer: { sc:[4,3,3,5,5], opts:[
+    alt('ropehammer','Rope Hammer Curl',[4,3,4,5,4],'Same neutral grip with steady cable tension.'),
+    alt('crosshammer','Cross-Body Hammer Curl',[4,3,3,5,5],'Curl toward the opposite shoulder. Many feel the brachialis more.'),
+    alt('revcurl','Reverse EZ Curl',[4,3,3,3,5],'Palms down: more forearm and brachialis. Can strain wrists.')]},
+  squat: { sc:[5,5,2,3,3], opts:[
+    alt('hack','Hack Squat',[5,5,5,4,4],'Deep, stable quad work with no balance or back limits. Machines grow muscle as well as free weights (Haugen 2023).'),
+    alt('bss','Bulgarian Split Squat',[5,5,3,4,4],'Huge stretch on quads and glutes with light weights. Takes longer, one leg at a time.'),
+    alt('smithsq','Smith Machine Squat',[5,4,4,4,4],'Fixed bar path, feet slightly forward. Safe to push without a spotter.')]},
+  rdl: { sc:[5,5,3,3,4], opts:[
+    alt('dbrdl','Dumbbell RDL',[5,5,3,4,5],'Same movement, easier to grab, kinder to the lower back at lighter loads.'),
+    alt('hipext','45° Hip Extension',[4,4,4,5,4],'Round slightly for hamstrings and glutes with very little back strain.'),
+    alt('slrdl','Single-Leg RDL',[4,5,2,4,5],'Big stretch with light weights, but balance limits how hard you can push.')]},
+  legpress: { sc:[5,4,5,4,4], opts:[
+    alt('hack','Hack Squat',[5,5,5,4,4],'Deeper knee bend for more quad stretch, just as stable.'),
+    alt('beltsq','Belt Squat',[5,4,4,5,3],'Loads the legs with zero spine load. Not every gym has one.'),
+    alt('lunge','Walking Lunges',[4,4,2,4,5],'More glutes, no machine needed, but balance limits load.')]},
+  legcurl: { sc:[4,4,5,5,5], opts:[
+    alt('seatcurl','Seated Leg Curl',[5,5,5,5,5],'Hamstrings grew about 14% vs 9% for lying curls in a 12-week study (Maeo 2021). The pick if your gym has both.'),
+    alt('lyingcurl','Lying Leg Curl',[4,3,5,5,5],'Fine choice, slightly less stretch than seated.'),
+    alt('nordic','Nordic Curl',[5,5,3,3,4],'Very hard on the way down, little equipment. Expect real soreness at first.')]},
+  legext: { sc:[4,4,5,4,5], opts:[
+    alt('sissy','Sissy Squat',[4,5,3,3,5],'Deep quad stretch with body weight. Hard on knees for some.'),
+    alt('slext','Single-Leg Extension',[4,4,5,4,5],'Same machine, one leg at a time to fix imbalances.'),
+    alt('cyclist','Heels-Up Cyclist Squat',[5,4,3,3,4],'Heels on a plate, narrow stance: lots of quad with a dumbbell or Smith.')]},
+  calf: { sc:[4,4,4,5,4], opts:[
+    alt('standcalf','Standing Calf Raise',[5,5,4,5,4],'Straight knees stretch the main calf muscle. Grew calves more than seated raises (Kinoshita 2023).'),
+    alt('lpcalf','Leg Press Calf Raise',[5,5,5,5,4],'Straight knees like standing, very stable. Pause at the bottom stretch.'),
+    alt('seatcalf','Seated Calf Raise',[3,4,5,5,4],'Mostly the soleus. Grew the visible calf less than standing (Kinoshita 2023).')]}
+};
+const SWAP_SOURCES = 'Haugen 2023 (machines vs free weights) · Maeo 2021 (leg curls) · Maeo 2023 (triceps) · Kinoshita 2023 (calves) · Pedrosa 2023 (curls) · Larsen 2025 (lateral raises) · Wolf 2023 (training at long muscle lengths, meta-analysis)';
+
 const DEFAULT = {
   v: 2, goal: 4, rest: 90,
   splits: PLANS,
@@ -685,7 +809,7 @@ function startWorkout(splitId){
     S.active = { split: sp.id, start: Date.now(), idx: 0, ex: sp.ex.map(e => {
       const last = lastSetsFor(e.id) || [];
       const count = Math.max(e.sets, last.length);
-      return { id:e.id, name:e.name, muscle:e.muscle, reps:e.reps, rest:e.rest||S.rest,
+      return { id:e.id, base:e.base||e.id, name:e.name, muscle:e.muscle, reps:e.reps, rest:e.rest||S.rest,
         sets: Array.from({length:count}, (_,i) => {
           const l = last[i] || last[last.length-1];   // auto-fill from last time
           return { w: l ? l.w : '', r: l ? l.r : '', done: false };
@@ -724,6 +848,7 @@ function renderLogger(scrollTop){
   $('lgBar').style.width = (total ? done/total*100 : 0) + '%';
   $('lgHero').style.backgroundImage = `url(img/${sp.img}.webp)`;
   $('lgEx').textContent = e.name;
+  $('lgSwap').hidden = !SWAPS[e.base || e.id];
   $('lgTarget').textContent = `${e.sets.length} sets × ${e.reps} reps · rest ${mmss(e.rest||S.rest)}`;
   const last = lastSetsFor(e.id);
   $('lgLast').textContent = last ? 'Last time: ' + last.map(s => `${s.w}×${s.r}`).join(', ') : 'First time logging this one';
@@ -822,6 +947,48 @@ function finishWorkout(){
   const sets = ex.reduce((a,e) => a + e.sets.length, 0);
   toast(`Saved · ${sets} set${sets>1?'s':''} · ${fmt(volume(session))} lb` + (newPRs.length ? ` · ${newPRs.length} PR${newPRs.length>1?'s':''}` : ''));
 }
+
+/* ================= swap an exercise ================= */
+function blocks(v, base){   // red = this option, outlined = what the original had that this one loses
+  return '<div class="blocks">' + [1,2,3,4,5].map(i => `<i class="${i <= v ? (base && i > base ? 'f gain' : 'f') : i <= base ? 'lost' : ''}"></i>`).join('') + '</div>';
+}
+function optCard(op, base, cur, isOrig){
+  const meters = TRAITS.map((t,i) => { const d = op.sc[i] - base.sc[i];
+    return `<div class="meter" aria-label="${t}: ${op.sc[i]} of 5${isOrig ? '' : `, original ${base.sc[i]}`}"><span class="lbl">${t}</span>${blocks(op.sc[i], isOrig ? 0 : base.sc[i])}
+      <span class="dv ${d > 0 && !isOrig ? 'up' : ''}">${isOrig ? op.sc[i] : d > 0 ? '+' + d : d < 0 ? '−' + -d : '='}</span></div>`; }).join('');
+  return `<div class="opt card ${cur ? 'cur' : ''}" data-id="${op.id}">
+    <b class="n d">${esc(op.name)}${cur ? '<span class="tag">Current</span>' : isOrig ? '<span class="tag">Original</span>' : ''}</b>
+    <p class="why">${esc(op.why)}</p>${meters}
+    ${cur ? '' : `<div class="acts"><button class="btn d" data-k="today">Just Today</button><button class="btn d" data-k="always">Always</button></div>`}</div>`;
+}
+function openSwap(){
+  const e = S.active.ex[S.active.idx], key = e.base || e.id, sw = SWAPS[key]; if (!sw) return;
+  const origName = PLANS.flatMap(p => p.ex).find(x => x.id === key)?.name || e.name;
+  const orig = { id:key, name:origName, sc:sw.sc, why:'Where your plan started.' };
+  const list = [orig, ...sw.opts];
+  $('swapSheet').innerHTML = `<div class="grab"></div><button class="shut" aria-label="Close">×</button><h3 class="d" id="swTitle">Swap ${esc(e.name)}</h3>
+    <p class="lead">Same muscle, same sets and rest. Each option has its own history and PRs.</p>
+    <div class="key"><span><i class="f"></i>This option</span><span><i class="gain"></i>Gained</span><span><i class="lost"></i>Lost vs original</span></div>
+    ${list.map(op => optCard(op, orig, op.id === e.id, op === orig)).join('')}
+    <p class="src">Scores are Claude's judgment from hypertrophy research, not lab measurements. Sources: ${SWAP_SOURCES}.</p>`;
+  $('swapSheet').scrollTop = 0;
+  $('swapBg').classList.add('on'); $('swapSheet').classList.add('on');
+}
+function closeSwap(){ $('swapBg').classList.remove('on'); $('swapSheet').classList.remove('on'); }
+function doSwap(newId, always){
+  const A = S.active, e = A.ex[A.idx], key = e.base || e.id, sw = SWAPS[key];
+  const op = newId === key ? { id:key, name:PLANS.flatMap(p => p.ex).find(x => x.id === key).name } : sw.opts.find(x => x.id === newId);
+  if (e.sets.some(x => x.done) && !confirm(`You've checked off sets of ${e.name}. Swap anyway? Those sets won't be saved.`)) return;
+  const last = lastSetsFor(op.id) || [];
+  Object.assign(e, { id:op.id, name:op.name, sets: e.sets.map((_,i) => { const l = last[i] || last[last.length-1];
+    return { w: l ? l.w : '', r: l ? l.r : '', done:false }; }) });
+  if (always) { const px = splitById(A.split).ex.find(x => (x.base || x.id) === key); if (px) Object.assign(px, { id:op.id, name:op.name, base:key }); }
+  save(); closeSwap(); renderLogger(true);
+  toast(always ? `${op.name} is in your plan now` : `Swapped to ${op.name} for today`);
+}
+$('lgSwap').onclick = openSwap;
+$('swapBg').onclick = closeSwap;
+$('swapSheet').onclick = ev => { if (ev.target.closest('.shut')) return closeSwap(); const b = ev.target.closest('[data-k]'); if (b) doSwap(b.closest('.opt').dataset.id, b.dataset.k === 'always'); };
 
 /* ================= rest timer ================= */
 // stores an end timestamp, so it stays right if the phone locks or the tab sleeps
