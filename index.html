@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<meta name="app-version" content="10|2026-12-01">
+<meta name="app-version" content="11|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -19,14 +19,15 @@
   :root{
     --bg:#0B0B0C; --card:#18181A; --card-2:#202023; --line:#2A2A2E;
     --text:#F4F4F5; --muted:#9A9AA2; --faint:#5E5E66;
-    --red:#E3262B; --red-dim:#5A1416; --green:#3DDC84;
+    /* accent ("red" by default, changeable on Profile): base, rgb for see-through uses, lit top, shaded bottom, bright gain, dark tint */
+    --red:#E3262B; --red-rgb:227,38,43; --red-hi:#EF363B; --red-lo:#D21F24; --red-glow:#FF4A4F; --red-dim:#5A1416; --green:#3DDC84;
     --r:20px; --r-sm:12px; --pad:20px;
     /* frosted glass: see-through fill, light edge, top highlight, blur of what's behind */
     --glass:rgba(255,255,255,.075); --glass-line:rgba(255,255,255,.14); --glass-hi:inset 0 1px 0 rgba(255,255,255,.13);
     --blur:blur(20px) saturate(160%);
     /* faint red light behind every screen, so the glass has something to blur */
-    --glow:radial-gradient(110% 55% at 100% -5%,rgba(227,38,43,.24),transparent 62%),
-           radial-gradient(90% 45% at -10% 105%,rgba(227,38,43,.12),transparent 60%);
+    --glow:radial-gradient(110% 55% at 100% -5%,rgba(var(--red-rgb),.24),transparent 62%),
+           radial-gradient(90% 45% at -10% 105%,rgba(var(--red-rgb),.12),transparent 60%);
     --display:"Barlow Condensed",sans-serif; --body:"Barlow",-apple-system,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -44,7 +45,7 @@
 
   .screen{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) var(--pad) calc(env(safe-area-inset-bottom) + 100px)}
   .screen{position:relative;isolation:isolate}
-  .screen[style*="--photo"]::before{content:"";position:absolute;left:0;right:0;top:0;height:min(150vw,600px);z-index:-1;pointer-events:none;
+  .screen[style*="--photo"]::before, .setup::before{content:"";position:absolute;left:0;right:0;top:0;height:min(150vw,600px);z-index:-1;pointer-events:none;
     background:var(--photo) center top / cover no-repeat;opacity:var(--photo-o,.5);transform:var(--photo-flip,none);
     -webkit-mask-image:linear-gradient(#000 35%,transparent 95%);mask-image:linear-gradient(#000 35%,transparent 95%)}
   .card{background:linear-gradient(180deg,rgba(32,32,36,.78),rgba(22,22,25,.78));border:1px solid rgba(255,255,255,.07);border-radius:var(--r);
@@ -67,7 +68,7 @@
     -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
   .today .play{right:17px;bottom:17px;width:44px;height:44px;z-index:1}
   .play{position:absolute;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;
-    background:var(--red);display:grid;place-items:center;box-shadow:0 6px 20px rgba(227,38,43,.35)}
+    background:var(--red);display:grid;place-items:center;box-shadow:0 6px 20px rgba(var(--red-rgb),.35)}
   .play svg{width:18px;height:18px;margin-left:3px}
 
   .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
@@ -283,7 +284,7 @@
   .setbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .addset:disabled{opacity:.35}
   .lg-top .back{border-radius:50%}
-  .set.cur .ok{border-color:rgba(227,38,43,.6)}
+  .set.cur .ok{border-color:rgba(var(--red-rgb),.6)}
   .rest{background:rgba(24,24,28,.55);box-shadow:var(--glass-hi),0 12px 34px rgba(0,0,0,.55)}
   .toast{background:rgba(30,30,34,.6)}
 
@@ -291,11 +292,11 @@
   .tabbar{left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 8px);padding:8px 16px;border-radius:26px;
     background:rgba(22,22,26,.55);box-shadow:var(--glass-hi),0 12px 34px rgba(0,0,0,.5)}
   .tabbar button{width:56px;height:44px;border-radius:16px;transition:background .2s,color .2s,transform .15s}
-  .tabbar button.on{background:rgba(227,38,43,.16)}
+  .tabbar button.on{background:rgba(var(--red-rgb),.16)}
 
   /* red main actions: solid, lit from the top, soft red glow */
   .btn.red, .splash .go, .play, .pills button.on, .chips button.on{
-    background:linear-gradient(180deg,#EF363B,#D21F24);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 22px -8px rgba(227,38,43,.7)}
+    background:linear-gradient(180deg,var(--red-hi),var(--red-lo));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 22px -8px rgba(var(--red-rgb),.7)}
 
   /* tap feel */
   button{transition:transform .15s ease,background .2s,border-color .2s}
@@ -325,7 +326,7 @@
   .key span{display:inline-flex;align-items:center;gap:6px}
   .key i{width:16px;height:9px;border-radius:3px}
   .opt{padding:16px;margin-top:12px}
-  .opt.cur{border-color:rgba(227,38,43,.55)}
+  .opt.cur{border-color:rgba(var(--red-rgb),.55)}
   .opt b.n{font-size:22px;line-height:1.05}
   .opt .tag{font-family:var(--body);font-style:normal;font-size:11px;letter-spacing:.1em;color:var(--red);margin-left:8px;vertical-align:3px}
   .opt .why{color:#C9C9CF;font-size:13.5px;line-height:1.45;margin-top:6px}
@@ -337,11 +338,47 @@
   .blocks i.lost, .key i.lost{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
   .meter .dv{font-size:12.5px;font-weight:600;text-align:right;color:var(--muted)}
   .meter .dv.up{color:var(--green)}
-  .blocks i.gain, .key i.gain{background:#FF4A4F;box-shadow:0 0 10px rgba(255,74,79,.55)}
+  .blocks i.gain, .key i.gain{background:var(--red-glow);box-shadow:0 0 10px rgba(var(--red-rgb),.6)}
   .opt .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   .opt .acts .btn{height:46px;font-size:17px}
   .opt .acts.one{grid-template-columns:1fr}
   .sheet .src{font-size:12px;line-height:1.5;color:var(--muted);margin-top:18px}
+
+  /* ---------- setup (first open / rebuild) ---------- */
+  .setup{position:fixed;inset:0;z-index:35;isolation:isolate;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--glow),var(--bg);
+    padding:calc(env(safe-area-inset-top) + 12px) var(--pad) calc(env(safe-area-inset-bottom) + 110px)}
+  .su-top{display:flex;align-items:center;gap:12px;height:44px}
+  .su-top .back{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;color:#fff;
+    background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  .su-top .back.off{visibility:hidden}
+  .su-dots{flex:1;display:flex;gap:6px}
+  .su-dots i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.12)}
+  .su-dots i.on{background:var(--red)}
+  .su-top .skip{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+  /* question sits low, the statue fills the top (like the splash); long pages like the review just scroll */
+  #suBody{min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 166px);display:flex;flex-direction:column;justify-content:flex-end}
+  #suBody.top{justify-content:flex-start}
+  .su-q{font-size:44px;font-weight:800;line-height:.95;margin-top:34px;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+  .su-sub{color:var(--muted);font-size:15px;line-height:1.45;margin-top:10px}
+  .choices{display:grid;gap:12px;margin-top:24px}
+  .choices.n5{grid-template-columns:repeat(5,1fr)} .choices.n4{grid-template-columns:repeat(4,1fr)}
+  .choice{position:relative;text-align:left;padding:18px;border-radius:var(--r);color:var(--text);
+    background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  .choice b{display:block;font-size:24px;line-height:1}
+  .choice span{display:block;color:var(--muted);font-size:13.5px;line-height:1.4;margin-top:6px}
+  .choice .tag{font-style:normal;display:inline-block;margin-top:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--red)}
+  .choice.on{border-color:var(--red);box-shadow:var(--glass-hi),inset 0 0 0 1px var(--red);background:rgba(var(--red-rgb),.12)}
+  .choices.n5 .choice, .choices.n4 .choice{text-align:center;padding:18px 0}
+  .choices.n5 .choice b, .choices.n4 .choice b{font-size:30px}
+  .su-foot{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:36}
+  .su-foot .btn{width:100%;height:56px;font-size:22px}
+  .su-day{margin-top:14px;padding:16px 18px 6px}
+  .su-day h4{font-size:24px;line-height:1}
+  .su-day .meta{color:var(--muted);font-size:13.5px;margin-top:6px}
+  .rebuild{width:100%;margin-top:18px}
+  .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+  .swatches button{aspect-ratio:1;border-radius:50%;border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  .swatches button.on{outline:2px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -407,8 +444,9 @@
 <!-- splits -->
 <main class="screen" id="splits" hidden>
   <h1 class="d">Your Plan</h1>
-  <p class="intro">Push, Pull, Legs on rotation, 4–5 days a week. Each day is about 16 hard sets in under 45 minutes, built for size. Tap a day to see it or start it.</p>
+  <p class="intro" id="planIntro"></p>
   <div id="planList"></div>
+  <button class="btn d rebuild" id="rebuildA">Rebuild My Split</button>
 </main>
 
 <!-- history -->
@@ -491,6 +529,16 @@
     </div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
   </div>
+  <div class="pcard card">
+    <h3 class="d">Your Split</h3>
+    <p class="txt" id="splitInfo"></p>
+    <button class="btn d" id="rebuildB">Rebuild My Split</button>
+  </div>
+
+  <div class="pcard card">
+    <h3 class="d">Color</h3>
+    <div class="swatches" id="swatches"></div>
+  </div>
   <p class="ver" id="ver"></p>
 </main>
 
@@ -531,13 +579,18 @@
 <!-- rest timer -->
 <div class="sheet-bg" id="swapBg"></div>
 <div class="sheet" id="swapSheet" role="dialog" aria-modal="true" aria-labelledby="swTitle"></div>
+<section class="setup" id="setup" hidden style="--photo:url(img/splash.webp);--photo-o:.55">
+  <div class="su-top"><button class="back" id="suBack" aria-label="Back">‹</button><div class="su-dots" id="suDots"></div><button class="skip" id="suSkip"></button></div>
+  <div id="suBody"></div>
+  <div class="su-foot"><button class="btn red d" id="suNext">Continue</button></div>
+</section>
 <div class="rest off" id="rest">
   <span class="lbl">Rest</span>
   <div class="t"><b class="d" id="restT">1:30</b></div>
   <button class="sm" id="restPlus" aria-label="Add 15 seconds">+15</button>
   <button class="ring" id="restPause" aria-label="Pause">
     <svg class="r" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="#2A2A2E" stroke-width="3"/>
-      <circle id="restArc" cx="24" cy="24" r="21" fill="none" stroke="#E3262B" stroke-width="3" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="0"/></svg>
+      <circle id="restArc" cx="24" cy="24" r="21" fill="none" style="stroke:var(--red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="0"/></svg>
     <svg class="ic" id="restIc" viewBox="0 0 24 24"></svg>
   </button>
   <button class="sm" id="restSkip" aria-label="Skip rest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6.5v11a1 1 0 0 0 1.6.8L12 13.5v4a1 1 0 0 0 1.6.8l7-5.5a1 1 0 0 0 0-1.6l-7-5.5a1 1 0 0 0-1.6.8v4L5.6 5.7A1 1 0 0 0 4 6.5z"/></svg></button>
@@ -655,6 +708,62 @@ const SWAPS = {
 };
 const SWAP_SOURCES = 'Haugen 2023 (machines vs free weights) · Maeo 2021 (leg curls) · Maeo 2023 (triceps) · Kinoshita 2023 (calves) · Pedrosa 2023 (curls) · Larsen 2025 (lateral raises) · Wolf 2023 (training at long muscle lengths, meta-analysis)';
 
+/* ---------- custom split: templates built from the plan's exercises (so swaps, history and PRs keep working) ----------
+   Research behind it: training each muscle ~2x a week (Schoenfeld 2016) and ~10+ hard sets per muscle a week
+   (Schoenfeld 2017) favour size; heavy 4-6 rep work favours max strength, while size grows across rep ranges
+   (Schoenfeld 2017 loading meta-analysis). */
+const SPLIT_TYPES = {
+  ppl: { name:'Push / Pull / Legs', best:[5,6], days:[
+    { id:'push', name:'Push Day', img:'push', ex:[['bench',3],['incdb',3],['dbshoulder',2],['lat-raise',3],['pushdown',3],['cablefly',2]] },
+    { id:'pull', name:'Pull Day', img:'pull', ex:[['pulldown',3],['csrow',3],['cablerow',2],['facepull',3],['ezcurl',3],['hammer',2]] },
+    { id:'legs', name:'Leg Day',  img:'legs', ex:[['squat',3],['rdl',3],['legpress',2],['legcurl',3],['legext',2],['calf',3]] }]},
+  ul: { name:'Upper / Lower', best:[4], days:[
+    { id:'upa', name:'Upper A', img:'push', ex:[['bench',3],['csrow',3],['lat-raise',3],['ezcurl',2],['pushdown',2],['pulldown',2],['dbshoulder',2]] },
+    { id:'lowa', name:'Lower A', img:'legs', ex:[['squat',3],['legcurl',3],['legpress',2],['legext',2],['calf',3]] },
+    { id:'upb', name:'Upper B', img:'pull', ex:[['incdb',3],['pulldown',3],['lat-raise',3],['hammer',2],['pushdown',2],['cablerow',2],['cablefly',2]] },
+    { id:'lowb', name:'Lower B', img:'legs', ex:[['rdl',3],['legpress',3],['legcurl',2],['legext',3],['calf',3]] }]},
+  fb: { name:'Full Body', best:[2,3], days:[
+    { id:'fba', name:'Full Body A', img:'today', ex:[['squat',3],['bench',3],['csrow',3],['lat-raise',2],['legcurl',2],['ezcurl',2]] },
+    { id:'fbb', name:'Full Body B', img:'pull', ex:[['rdl',3],['pulldown',3],['incdb',3],['legext',2],['facepull',2],['pushdown',2]] },
+    { id:'fbc', name:'Full Body C', img:'legs', ex:[['legpress',3],['dbshoulder',3],['cablerow',3],['cablefly',2],['calf',3],['hammer',2]] }]}
+};
+const DAY_NAMES = Object.fromEntries(Object.values(SPLIT_TYPES).flatMap(t => t.days.map(d => [d.id, d.name])));
+const recommendSplit = days => days <= 3 ? 'fb' : days === 4 ? 'ul' : 'ppl';
+const MAIN_LIFTS = ['bench','squat','rdl','pulldown','csrow'];
+// dumbbells + bench + pull-up bar: each gym exercise maps to one of its researched swaps
+const HOME = { bench:'dbbench', pushdown:'dbohext', cablefly:'dbfly', pulldown:'pullup', csrow:'dbrow', cablerow:'invrow', facepull:'dbrdf',
+  ezcurl:'inclcurl', squat:'bss', rdl:'dbrdl', legpress:'lunge', legcurl:'nordic', legext:'sissy', calf:'standcalf' };
+const GOALS = { size:'building muscle', strength:'getting stronger', both:'muscle and strength' };
+
+function buildPlan(a, old = []){
+  const kept = a.equip === 'gym' ? Object.fromEntries(old.flatMap(d => d.ex).filter(e => e.base && e.base !== e.id).map(e => [e.base, e])) : {};
+  const defs = Object.fromEntries(PLANS.flatMap(p => p.ex).map(e => [e.id, e]));
+  const type = SPLIT_TYPES[a.split];
+  const days = a.split === 'fb' && a.days <= 2 ? type.days.slice(0, 2) : type.days;
+  return days.map(d => {
+    let ex = d.ex.map(([id, sets]) => {
+      const e = { ...defs[id], sets };
+      if (MAIN_LIFTS.includes(id) && a.goal !== 'size') Object.assign(e, a.goal === 'strength' ? { reps:'4–6', rest:180 } : { reps:'5–8', rest:150 });
+      const h = a.equip === 'home' && HOME[id] && SWAPS[id].opts.find(o => o.id === HOME[id]);
+      const k = kept[id] || h;
+      return k ? { ...e, id:k.id, name:k.name, base:id } : e;
+    });
+    // fit the session length, protecting the first two (main) lifts: trim accessory sets to 2, then drop the last
+    // accessory, then trim the main lifts. Then add sets from the top while there's room.
+    const mins = () => estMin({ ex });
+    while (mins() > a.minutes) {
+      const acc = ex.slice(2).reverse().find(e => e.sets > 2), main = ex.slice(0, 2).reverse().find(e => e.sets > 2);
+      if (acc) acc.sets--; else if (ex.length > 4) ex = ex.slice(0, -1); else if (main) main.sets--; else if (ex.length > 3) ex = ex.slice(0, -1); else break;
+    }
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const e of ex) if (e.sets < 4 && mins() + (40 + e.rest) / 60 <= a.minutes) { e.sets++; grew = true; }
+    }
+    const muscles = [...new Set(ex.map(e => e.muscle))].slice(0, 3);
+    return { id:d.id, name:d.name, img:d.img, muscles, ex };
+  });
+}
+
 const DEFAULT = {
   v: 2, goal: 4, rest: 90,
   splits: PLANS,
@@ -687,11 +796,12 @@ const WEEK = 7*864e5;
 const ago = t => { const d = Math.round((new Date().setHours(0,0,0,0) - new Date(t).setHours(0,0,0,0))/864e5);
   return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
 const splitById = id => S.splits.find(s => s.id === id);
+const splitName = id => splitById(id)?.name || DAY_NAMES[id] || id;   // old workouts keep a name after a rebuild
 const estMin = sp => Math.round((sp.ex.reduce((a,e) => a + e.sets*(40 + (e.rest||S.rest)), 0) + 300 + 60*sp.ex.length) / 60);
 const mmss = sec => Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0');
 const check = '<svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const greenCheck = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#3DDC84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const trophy = '<svg viewBox="0 0 24 24" fill="none" stroke="#E3262B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>';
+const trophy = '<svg viewBox="0 0 24 24" fill="none" style="stroke:var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>';
 const flame = '<svg viewBox="0 0 24 24"><path fill="#FF7A1A" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.4-5.2.2 1.6 1 2.6 2.1 3.1C11 8 10.5 5 12 2z"/></svg>';
 
 let toastT;
@@ -986,7 +1096,7 @@ function closeSwap(){ $('swapBg').classList.remove('on'); $('swapSheet').classLi
 function doSwap(newId, always){
   const A = S.active, e = swapItem(), key = e.base || e.id, sw = SWAPS[key];
   const op = newId === key ? { id:key, name:PLANS.flatMap(p => p.ex).find(x => x.id === key).name } : sw.opts.find(x => x.id === newId);
-  if (swapCtx) { Object.assign(e, { id:op.id, name:op.name, base:key }); save(); closeSwap(); renderSplits(); return toast(`${op.name} is in your plan now`); }
+  if (swapCtx) { Object.assign(e, { id:op.id, name:op.name, base:key }); save(); closeSwap(); SU ? renderSetup() : renderSplits(); return toast(`${op.name} is in your plan now`); }
   if (e.sets.some(x => x.done) && !confirm(`You've checked off sets of ${e.name}. Swap anyway? Those sets won't be saved.`)) return;
   const last = lastSetsFor(op.id) || [];
   Object.assign(e, { id:op.id, name:op.name, sets: e.sets.map((_,i) => { const l = last[i] || last[last.length-1];
@@ -1066,6 +1176,9 @@ function releaseAwake(){ try { lock?.release(); } catch {} lock = null; }
 const chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 let openPlan = null;
 function renderSplits(){
+  const p = P();
+  $('planIntro').textContent = p ? `${SPLIT_TYPES[p.split].name} on rotation, ${p.days} days a week. Each day fits in about ${p.minutes} minutes, built for ${({size:'size', strength:'strength', both:'size and strength'})[p.goal]}. Tap a day to see it, start it or swap an exercise.`
+    : 'Push, Pull, Legs on rotation, 4–5 days a week. Each day is about 16 hard sets in under 45 minutes, built for size. Tap a day to see it, start it or swap an exercise.';
   $('planList').innerHTML = S.splits.map(sp => {
     const sets = sp.ex.reduce((a,e) => a + e.sets, 0);
     return `<div class="plan card ${openPlan===sp.id?'open':''}" data-id="${sp.id}">
@@ -1109,14 +1222,14 @@ function lineChart(el, pts, {unit='lb', area=false, empty='Not enough data yet'}
   const line = pts.map((p,i) => `${i?'L':'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
   const gid = 'g' + el.id;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">
-    <defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E3262B" stop-opacity=".45"/><stop offset="1" stop-color="#E3262B" stop-opacity="0"/></linearGradient></defs>
+    <defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--red)" stop-opacity=".45"/><stop offset="1" style="stop-color:var(--red)" stop-opacity="0"/></linearGradient></defs>
     <line x1="0" x2="${W}" y1="${H-bot}" y2="${H-bot}" stroke="#2A2A2E"/>
     ${area ? `<path d="${line}L${W},${H-bot}L0,${H-bot}Z" fill="url(#${gid})"/>` : ''}
-    <path d="${line}" fill="none" stroke="#E3262B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    ${area ? '' : pts.map((p,i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="#E3262B" stroke="#18181A" stroke-width="2"/>`).join('')}
+    <path d="${line}" fill="none" style="stroke:var(--red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${area ? '' : pts.map((p,i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" style="fill:var(--red)" stroke="#18181A" stroke-width="2"/>`).join('')}
     <text x="0" y="${H-4}" fill="#7A7A82" font-size="11">${pts[0].label}</text>
     <text x="${W}" y="${H-4}" fill="#7A7A82" font-size="11" text-anchor="end">${pts[pts.length-1].label}</text>
-    <g class="hover" style="display:none"><line y1="${top}" y2="${H-bot}" stroke="#6A6A72" stroke-dasharray="3 3"/><circle r="5" fill="#E3262B" stroke="#fff" stroke-width="2"/></g>
+    <g class="hover" style="display:none"><line y1="${top}" y2="${H-bot}" stroke="#6A6A72" stroke-dasharray="3 3"/><circle r="5" style="fill:var(--red)" stroke="#fff" stroke-width="2"/></g>
   </svg><div class="tip"></div>`;
   const svg = el.querySelector('svg'), g = svg.querySelector('.hover'), tip = el.querySelector('.tip');
   const move = ev => {
@@ -1146,7 +1259,7 @@ function renderProgress(){
   if (vPrev) { const p = Math.round((vNow-vPrev)/vPrev*100); $('pgVolChg').textContent = `${p>0?'+':''}${p}%`; $('pgVolChg').className = 'chg' + (p>0?' up':''); }
   else $('pgVolChg').textContent = '';
   let pts;
-  if (range <= 7) pts = inR.map(s => ({ v: volume(s), label: dShort(s.start), tipLabel: `${splitById(s.split)?.name || ''} · ${dShort(s.start)}` }));
+  if (range <= 7) pts = inR.map(s => ({ v: volume(s), label: dShort(s.start), tipLabel: `${splitName(s.split)} · ${dShort(s.start)}` }));
   else {
     pts = [];
     for (let end = now; end - WEEK >= from - 864e5; end -= WEEK) {
@@ -1222,7 +1335,7 @@ function exportText(){
   L.push('');
   L.push('Please analyze my training and give me specific, practical advice: how each main lift is progressing, weekly sets per muscle, consistency against my weekly goal, whether sessions stay under 45 minutes, and what to change in my plan (exercises, sets, reps, rest, weights to use next time).');
   L.push('');
-  L.push(`About me: goal is mostly muscle size. Push/Pull/Legs on rotation, 4–5 days a week, full gym, max 45 minutes a session. Weekly goal: ${S.goal} workouts. Weights in lb. Sets below are working sets as weight×reps.`);
+  L.push(`About me: ${aboutMe()}. Weekly goal: ${S.goal} workouts. Weights in lb. Sets below are working sets as weight×reps.`);
   L.push('');
   L.push('MY PLAN');
   S.splits.forEach(sp => L.push(`${sp.name}: ` + sp.ex.map(e => `${e.name} ${e.sets}×${e.reps} (rest ${mmss(e.rest||S.rest)})`).join('; ')));
@@ -1234,7 +1347,7 @@ function exportText(){
   if (!ss.length) L.push('none logged yet');
   ss.forEach(s => {
     const mins = s.end ? ` · ${Math.round((s.end - s.start)/6e4)} min` : '';
-    L.push(`${dLong(s.start)} · ${splitById(s.split)?.name || s.split}${mins}`);
+    L.push(`${dLong(s.start)} · ${splitName(s.split)}${mins}`);
     s.ex.forEach(e => L.push(`- ${e.name}: ${e.sets.map(x => `${x.w}×${x.r}`).join(', ')}`));
   });
   return L.join('\n');
@@ -1246,6 +1359,9 @@ function renderProfile(){
     ? `${n} workout${n>1?'s':''} logged since ${dShort(S.sessions[0].start)}.`
     : 'No workouts logged yet. Log a few first so there is something to review.';
   $('goalVal').innerHTML = `${S.goal}<small>a week</small>`;
+  const p = P();
+  $('splitInfo').textContent = p ? `${SPLIT_TYPES[p.split].name}, ${p.days} days a week, about ${p.minutes} min, for ${GOALS[p.goal]}.` : 'Push / Pull / Legs, 45 min, built for size.';
+  renderSwatches();
   // set by release.py on every publish
   const [v, day] = document.querySelector('meta[name=app-version]').content.split('|');
   $('ver').textContent = `v.${v} · updated ${new Date(day + 'T12:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})}`;
@@ -1296,7 +1412,7 @@ function renderHistory(){
     const head = m !== month ? `<h2 class="d hmonth">${m}</h2>` : ''; month = m;
     const sets = s.ex.reduce((a,e) => a + e.sets.length, 0), mins = s.end ? Math.round((s.end - s.start)/6e4) + ' min · ' : '';
     return head + `<div class="hcard card ${s.id===openHist?'open':''}" data-id="${s.id}">
-      <button class="h-head"><div class="t"><p class="lbl">${dLong(s.start)}</p><b class="d">${esc(splitById(s.split)?.name || s.split)}</b>
+      <button class="h-head"><div class="t"><p class="lbl">${dLong(s.start)}</p><b class="d">${esc(splitName(s.split))}</b>
         <p class="sub">${mins}${sets} set${sets>1?'s':''} · ${fmt(volume(s))} lb</p></div><span class="chev">${chevron}</span></button>
       <div class="h-body">${s.ex.map((e,ei) => `<p class="h-ex d">${esc(e.name)}</p>` + e.sets.map((x,i) => `
         <div class="set card" data-e="${ei}" data-i="${i}">
@@ -1312,7 +1428,7 @@ function renderHistory(){
 const histSession = el => S.sessions.find(s => s.id === el.closest('.hcard').dataset.id);
 function histChanged(){ rebuildPRs(); save(); renderHistory(); }
 function deleteSession(s){
-  if (!confirm(`Delete ${splitById(s.split)?.name || 'this workout'} from ${dShort(s.start)}? This can't be undone.`)) return;
+  if (!confirm(`Delete ${splitName(s.split)} from ${dShort(s.start)}? This can't be undone.`)) return;
   S.sessions = S.sessions.filter(x => x !== s); histChanged(); toast('Workout deleted');
 }
 $('histList').addEventListener('change', ev => {
@@ -1336,6 +1452,101 @@ $('histList').addEventListener('click', ev => {
   histChanged();
 });
 
+/* ================= setup: build a custom split ================= */
+const P = () => S.profile && S.profile.split ? S.profile : null;
+function aboutMe(){
+  const p = P();
+  if (!p) return 'goal is mostly muscle size. Push/Pull/Legs on rotation, 4–5 days a week, full gym, max 45 minutes a session';
+  return `goal is ${GOALS[p.goal]}. ${SPLIT_TYPES[p.split].name} on rotation, ${p.days} days a week, ${p.equip === 'home' ? 'dumbbells, bench and pull-up bar only' : 'full gym'}, max ${p.minutes} minutes a session`;
+}
+const STEPS = ['goal','days','minutes','split','equip','review'];
+let SU = null;   // setup in progress: {step, a:answers, rebuild, old:splits before}
+function openSetup(rebuild){
+  if (S.active) return toast('Finish or discard your workout first');
+  const p = P();
+  SU = { step:0, rebuild, old:structuredClone(S.splits),
+    a: p ? { ...p } : { goal:'size', days:4, minutes:45, split:null, equip:'gym' } };
+  $('setup').hidden = false; $('tabbar').hidden = true; renderSetup();
+}
+function closeSetup(){ $('setup').hidden = true; $('tabbar').hidden = false; SU = null; }
+const choice = (k, v, title, sub = '', tag = '') =>
+  `<button class="choice ${SU.a[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}"><b class="d">${title}</b>${sub ? `<span>${sub}</span>` : ''}${tag ? `<em class="tag">${tag}</em>` : ''}</button>`;
+function renderSetup(){
+  const a = SU.a, st = STEPS[SU.step];
+  $('suDots').innerHTML = STEPS.map((_,i) => `<i class="${i <= SU.step ? 'on' : ''}"></i>`).join('');
+  $('suBack').classList.toggle('off', SU.step === 0);
+  $('suSkip').textContent = SU.rebuild ? 'Cancel' : S.sessions.length ? 'Keep my plan' : '';
+  $('suNext').textContent = st === 'review' ? 'Start Training' : 'Continue';
+  const q = (t, sub) => `<h1 class="su-q d">${t}</h1><p class="su-sub">${sub}</p>`;
+  let h = '';
+  if (st === 'goal') h = q("What's your goal?", 'This sets your rep ranges and rest times.') + `<div class="choices">
+    ${choice('goal','size','Build Muscle','6–15 reps on everything. Size grows across rep ranges.')}
+    ${choice('goal','strength','Get Stronger','Main lifts go heavy, 4–6 reps with longer rest.')}
+    ${choice('goal','both','Both','Main lifts at 5–8 reps, the rest for size.')}</div>`;
+  if (st === 'days') h = q('Days a week?', 'How many days you can realistically train. This also sets your weekly goal.') +
+    `<div class="choices n5">${[2,3,4,5,6].map(d => choice('days', d, d)).join('')}</div>`;
+  if (st === 'minutes') h = q('How long per session?', 'Every day gets sized to fit, including rest and a short warm-up.') +
+    `<div class="choices n4">${[30,45,60,75].map(m => choice('minutes', m, m, 'min')).join('')}</div>`;
+  if (st === 'split') { const rec = recommendSplit(a.days);
+    h = q('Pick your split', `Training each muscle about twice a week tends to build more than once (Schoenfeld 2016). For ${a.days} days, ${SPLIT_TYPES[rec].name} does that best.`) + `<div class="choices">
+    ${choice('split','fb','Full Body','Every muscle each session. 2–3 days.', rec === 'fb' ? 'Recommended' : '')}
+    ${choice('split','ul','Upper / Lower','Upper days and leg days. 4 days.', rec === 'ul' ? 'Recommended' : '')}
+    ${choice('split','ppl','Push / Pull / Legs','Pushing, pulling and legs on rotation. 5–6 days.', rec === 'ppl' ? 'Recommended' : '')}</div>`; }
+  if (st === 'equip') h = q('What do you have?', 'Every exercise has swaps, so you can change any of them later.') + `<div class="choices">
+    ${choice('equip','gym','Full Gym','Barbells, dumbbells, cables and machines.')}
+    ${choice('equip','home','Home Setup','Dumbbells, a bench and a pull-up bar.')}</div>`;
+  if (st === 'review') h = q('Your plan', `${SPLIT_TYPES[a.split].name}, ${a.days} days a week, about ${a.minutes} min each. Tap ⇄ to swap anything.`) +
+    S.splits.map(sp => `<div class="su-day card"><h4 class="d">${esc(sp.name)}</h4>
+      <p class="meta">${sp.muscles.join(' • ')} · ${sp.ex.length} exercises · ~${estMin(sp)} min</p>
+      ${sp.ex.map((e,i) => `<div class="pex"><b class="d">${esc(e.name)}</b><span>${e.sets} × ${e.reps}</span>${SWAPS[e.base||e.id] ? `<button class="pswap" data-swap="${sp.id}" data-i="${i}" aria-label="Swap ${esc(e.name)}">${swapIc}</button>` : ''}</div>`).join('')}</div>`).join('');
+  $('suBody').innerHTML = h;
+  $('suBody').classList.toggle('top', st === 'review');
+  $('setup').scrollTop = 0;
+}
+const swapIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
+$('suBody').onclick = ev => {
+  const sw = ev.target.closest('[data-swap]'); if (sw) return openSwap({ split: sw.dataset.swap, i: +sw.dataset.i });
+  const c = ev.target.closest('.choice'); if (!c) return;
+  const v = c.dataset.v; SU.a[c.dataset.k] = isNaN(v) ? v : +v;
+  if (c.dataset.k === 'days') SU.a.split = null;   // re-recommend after the day count changes
+  renderSetup();
+};
+$('suNext').onclick = () => {
+  const st = STEPS[SU.step];
+  if (st === 'review') {
+    S.profile = SU.a; S.goal = SU.a.days; save();
+    const first = !SU.rebuild; closeSetup(); show('home'); toast(first ? 'Your plan is ready' : 'Your split is rebuilt'); return;
+  }
+  if (STEPS[SU.step + 1] === 'split' && !SU.a.split) SU.a.split = recommendSplit(SU.a.days);
+  if (STEPS[SU.step + 1] === 'review') { S.splits = buildPlan(SU.a, SU.old); save(); }
+  SU.step++; renderSetup();
+};
+$('suBack').onclick = () => { if (STEPS[SU.step] === 'review') { S.splits = structuredClone(SU.old); save(); } SU.step = Math.max(0, SU.step - 1); renderSetup(); };
+$('suSkip').onclick = () => {
+  S.splits = SU.old;
+  if (!SU.rebuild) S.profile = { kept:true };   // don't ask again; rebuild stays on Splits and Profile
+  save(); closeSetup(); show('home');
+};
+$('rebuildA').onclick = $('rebuildB').onclick = () => openSetup(true);
+
+/* ================= accent colour ================= */
+const ACCENTS = [['Red','#E3262B'],['Orange','#EA580C'],['Pink','#E11D74'],['Purple','#7C3AED'],['Blue','#2563EB'],['Teal','#0D9488']];
+function applyAccent(hex){
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i, i+2), 16));
+  const mix = (to, w) => '#' + rgb.map((c,i) => Math.round(c + (to[i] - c) * w).toString(16).padStart(2,'0')).join('');
+  const r = document.documentElement.style;
+  r.setProperty('--red', hex); r.setProperty('--red-rgb', rgb.join(','));
+  r.setProperty('--red-hi', mix([255,255,255], .1)); r.setProperty('--red-lo', mix([0,0,0], .08));
+  r.setProperty('--red-glow', mix([255,255,255], .22)); r.setProperty('--red-dim', mix([11,11,12], .72));
+}
+function renderSwatches(){
+  const cur = S.accent || ACCENTS[0][1];
+  $('swatches').innerHTML = ACCENTS.map(([n,h]) => `<button class="${h === cur ? 'on' : ''}" data-c="${h}" style="background:${h}" aria-label="${n}${h === cur ? ', selected' : ''}"></button>`).join('');
+}
+$('swatches').onclick = ev => { const b = ev.target.closest('[data-c]'); if (!b) return;
+  S.accent = b.dataset.c; applyAccent(S.accent); save(); renderSwatches(); };
+applyAccent(S.accent || ACCENTS[0][1]);
+
 /* ================= nav ================= */
 const SCREENS = ['home','splits','progress','profile','history'];
 function show(name){
@@ -1351,14 +1562,14 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   else toast('Coming in the next build');
 });
 $('todayCard').onclick = () => startWorkout();
-$('go').onclick = () => $('splash').classList.add('gone');
+$('go').onclick = () => { $('splash').classList.add('gone'); if (!S.profile && !S.active) openSetup(false); };
 
 // iPhone keeps a home-screen app in memory instead of restarting it, so treat 5+ min away as a fresh open:
 // splash again, back on Home. Skipped mid-workout so a quick switch to music doesn't interrupt a set.
 const AWAY = 5*6e4;
 let hiddenAt = 0;
 function freshOpen(){
-  if (S.active || !$('logger').hidden) return;
+  if (S.active || !$('logger').hidden || SU) return;
   $('splash').classList.remove('gone');
   show('home');
 }
