@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0B0B0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="app-version" content="4|2026-12-01">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Gym</title>
@@ -227,6 +228,7 @@
 
   /* ---------- profile ---------- */
   .pcard{padding:18px;margin-top:16px}
+  .ver{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
   .pcard h3{font-size:24px;line-height:1}
   .pcard p.txt{color:var(--muted);font-size:14px;line-height:1.45;margin-top:8px}
   .pcard .btn{width:100%;margin-top:14px}
@@ -401,6 +403,7 @@
     </div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
   </div>
+  <p class="ver" id="ver"></p>
 </main>
 
 <!-- workout logger -->
@@ -1010,6 +1013,9 @@ function renderProfile(){
     ? `${n} workout${n>1?'s':''} logged since ${dShort(S.sessions[0].start)}.`
     : 'No workouts logged yet. Log a few first so there is something to review.';
   $('goalVal').innerHTML = `${S.goal}<small>a week</small>`;
+  // set by release.py on every publish
+  const [v, day] = document.querySelector('meta[name=app-version]').content.split('|');
+  $('ver').textContent = `v.${v} · updated ${new Date(day + 'T12:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})}`;
 }
 
 async function copyText(t){
